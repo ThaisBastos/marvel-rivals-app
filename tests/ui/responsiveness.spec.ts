@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures/test';
 import { HeroesPage } from '../../pages/HeroesPage';
 
 const viewports = [
@@ -22,8 +22,11 @@ const viewports = [
 for (const viewport of viewports) {
   test(`UI-06 - responsividade básica em ${viewport.nome}`, async ({
     page,
+    logger,
   }) => {
     test.setTimeout(60_000);
+
+    logger.step('Configurando viewport', viewport);
 
     await page.setViewportSize({
       width: viewport.width,
@@ -32,7 +35,17 @@ for (const viewport of viewports) {
 
     const heroesPage = new HeroesPage(page);
 
+    logger.step('Acessando o portal na viewport configurada');
     await heroesPage.acessar();
+
+    logger.info('Portal carregado para validação responsiva', {
+      viewport: viewport.nome,
+      largura: viewport.width,
+      altura: viewport.height,
+      url: page.url(),
+    });
+
+    logger.step('Validando a área principal de detalhes');
 
     await expect(
       heroesPage.heroDetails,
@@ -41,11 +54,17 @@ for (const viewport of viewports) {
       timeout: 30_000,
     });
 
+    logger.step('Validando o botão More Heroes');
+
     await expect(
       heroesPage.moreHeroesButton,
       `O botão More Heroes deveria estar visível em ${viewport.nome}`,
     ).toBeVisible({
       timeout: 30_000,
+    });
+
+    logger.info('Responsividade básica validada', {
+      viewport: viewport.nome,
     });
   });
 }

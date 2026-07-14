@@ -2,16 +2,17 @@
 
 ## 1. Objetivo
 
-Este plano define a estratégia de qualidade utilizada para validar o Marvel Rivals Hub, considerando:
+Este plano estabelece a estratégia de qualidade adotada para validar o **Marvel Rivals Hub**, contemplando o portal público Marvel Rivals Heroes, a camada de API, os cenários funcionais e não funcionais, os riscos relevantes e a abordagem de automação.
 
-- o portal público Marvel Rivals Heroes;
-- a Marvel Rivals API;
-- cenários funcionais e não funcionais;
-- automação baseada em risco;
-- sustentabilidade e manutenção da suíte;
-- geração de evidências e rastreabilidade.
+O objetivo não é automatizar indiscriminadamente todos os cenários possíveis. A proposta é concentrar os esforços nos fluxos de maior valor, risco e impacto para o usuário, mantendo a suíte sustentável, rastreável e tecnicamente justificável.
 
-O objetivo não é automatizar todos os cenários possíveis, mas priorizar os fluxos com maior risco e valor para o produto.
+Este documento cobre os cinco pontos centrais solicitados no desafio:
+
+- riscos identificados;
+- estratégia de testes;
+- critérios de priorização;
+- distribuição por camada;
+- abordagem de automação.
 
 ---
 
@@ -21,313 +22,485 @@ O objetivo não é automatizar todos os cenários possíveis, mas priorizar os f
 
 Portal público:
 
-`https://www.marvelrivals.com/heroes/index.html`
+```text
+https://www.marvelrivals.com/heroes/index.html
+```
 
 Funcionalidades avaliadas:
 
-- carregamento inicial;
+- carregamento inicial da página;
 - exibição do detalhe do herói;
 - abertura da lista de heróis;
 - seleção de personagens;
 - navegação entre heróis;
-- renderização das imagens;
-- apresentação das habilidades;
-- apresentação da história — Lore;
+- renderização de imagens;
+- exibição de habilidades;
+- exibição de Lore;
 - responsividade;
 - acessibilidade;
 - tratamento de falhas;
 - comportamento em múltiplos cliques;
-- erros de execução no navegador.
+- erros de console e exceções de página.
 
 ### 2.2 API
-
-Marvel Rivals API.
 
 Funcionalidades previstas:
 
 - listagem de heróis;
 - busca por nome;
+- busca parcial;
 - consulta de detalhes;
-- validação do contrato;
+- validação de contrato;
 - autenticação;
-- respostas de erro;
+- respostas negativas;
+- coleção vazia;
+- campos nulos;
 - tempo de resposta;
 - indisponibilidade;
 - timeout.
 
-### Camada de API Real
+### 2.3 Camada de API real
 
-A suíte real foi preparada para utilizar autenticação por `x-api-key`, mas permanece condicionada à obtenção de uma chave válida.
+A API real exige autenticação por meio do cabeçalho:
 
-Essa camada deverá validar:
+```http
+x-api-key: <API_KEY>
+```
+
+A suíte foi preparada para consumir a API real, porém sua execução ficou condicionada à obtenção de uma chave válida.
+
+Essa camada deverá validar, quando disponível:
 
 - status HTTP reais;
 - autenticação;
 - contrato retornado pelo servidor;
 - mensagens de erro reais;
+- comportamento em timeout;
 - indisponibilidade;
-- timeout;
-- tempo de resposta do fornecedor.
+- latência real do fornecedor;
+- integração com a infraestrutura externa.
 
-### Camada de API Mock
+### 2.4 Camada de API Mock
 
-Foi utilizada para manter a execução independente de uma dependência externa indisponível.
+Como o dashboard oficial de geração da API Key permaneceu indisponível, foi adotada uma estratégia de mock para manter a cobertura dos cenários previstos no desafio.
 
-Essa camada cobre:
+A camada mock cobre:
 
 - respostas positivas;
 - respostas negativas;
-- coleções vazias;
-- campos nulos;
+- coleção vazia;
+- busca exata;
 - busca parcial;
 - busca inexistente;
+- campo vazio;
+- caracteres especiais;
+- detalhe do herói;
+- campos nulos;
 - validação de estrutura;
-- simulação de tempo de resposta.
+- simulação controlada de tempo de resposta.
 
-A camada mock não substitui a validação da API real.
+A camada mock **não substitui** a validação da API real. Ela reduz a dependência de um serviço externo indisponível e mantém a suíte executável.
 
-### 2.3 Fora do escopo
+### 2.5 Fora do escopo
 
 - desenvolvimento de um frontend próprio;
-- testes de infraestrutura interna da Marvel ou NetEase;
 - correção dos defeitos encontrados no portal externo;
+- testes de infraestrutura interna da Marvel ou NetEase;
 - testes completos de carga e estresse;
-- validação visual pixel a pixel;
 - testes de segurança ofensiva;
-- comparação por OCR dos nomes incorporados às imagens da listagem.
+- validação visual pixel a pixel;
+- comparação por OCR dos nomes incorporados às imagens;
+- certificação completa de acessibilidade;
+- validação de performance real da API enquanto a chave permanecer indisponível.
 
 ---
 
-## Bloqueio identificado na camada de API
+## 3. Contexto e discovery técnico
 
-Durante a preparação dos testes da Marvel Rivals API, foi identificado um bloqueio externo relacionado à autenticação.
+Durante a análise exploratória, foram identificadas as seguintes características:
 
-A documentação informa que as requisições autenticadas devem utilizar o header:
-
-
-x-api-key: <API_KEY>
-
-## 3. Discovery técnico realizado
-
-Durante a análise exploratória da aplicação, foram identificadas as seguintes características:
-
-- o portal abre diretamente o detalhe de um herói;
-- a lista de personagens é aberta pelo botão “More Heroes”;
-- os itens da listagem possuem atributos `data-id` e `data-index`;
-- o nome visível na listagem está incorporado à imagem do card;
-- o nome textual do personagem é validado na página de detalhes;
+- o portal abre diretamente no detalhe de um herói;
+- a lista é acessada pelo botão **More Heroes**;
+- os itens possuem atributos `data-id` e `data-index`;
+- parte do conteúdo textual da listagem está incorporada às imagens;
 - o portal utiliza animações contínuas em alguns controles;
 - alguns botões são links vazios estilizados por CSS;
-- os dados do frontend não aparentam utilizar diretamente a API pública do desafio;
-- existem recursos externos hospedados em outros domínios;
-- o conteúdo possui comportamento dinâmico e navegação por parâmetros na URL.
+- alguns elementos não possuem nome acessível;
+- existem recursos hospedados em domínios externos;
+- o comportamento é dinâmico e depende de parâmetros de URL;
+- o frontend não aparenta consumir diretamente a API pública utilizada no desafio;
+- a geração da API Key oficial estava indisponível.
 
-A estratégia de automação foi adaptada ao comportamento real da aplicação.
+Essas descobertas influenciaram diretamente a estratégia, os riscos, os seletores e a distribuição dos testes por camada.
 
 ---
 
 ## 4. Riscos identificados
 
-| ID | Risco | Impacto | Probabilidade | Tratamento |
-|---|---|---:|---:|---|
-| RSK-01 | Página ou recurso externo indisponível | Alto | Média | Interceptação de recurso, evidências e registro da limitação |
-| RSK-02 | API pública ou dashboard indisponível | Alto | Alta | Estrutura preparada, execução condicionada à disponibilidade |
-| RSK-03 | Classes CSS ou DOM alterados | Alto | Média | Page Objects, componentes e seletores semânticos |
-| RSK-04 | Animações impedirem interação automática | Médio | Alta | Uso controlado de `dispatchEvent` em elementos continuamente animados |
-| RSK-05 | Imagens não carregarem ou carregarem fora da área visível | Alto | Média | Validação de `src`, `complete`, `naturalWidth` e rolagem |
-| RSK-06 | IDs duplicados na lista | Alto | Baixa | Validação de unicidade dos `data-id` |
-| RSK-07 | Itens finais inacessíveis por rolagem | Médio | Média | Teste do último item e de elementos fora da área inicial |
-| RSK-08 | Erros JavaScript silenciosos | Alto | Média | Monitoramento de `console.error` e `pageerror` |
-| RSK-09 | Interface não responsiva | Médio | Média | Execução em desktop, tablet e mobile |
-| RSK-10 | Barreiras de acessibilidade | Alto | Alta | Auditoria Axe Core e relatório das não conformidades |
-| RSK-11 | Múltiplos cliques gerarem duplicidade | Médio | Média | Cenário transversal de múltiplos cliques |
-| RSK-12 | Automação excessivamente dependente de dados fixos | Médio | Média | Seleção por índice e identificadores dinâmicos |
-| RSK-13 | Testes instáveis por rede ou CDN | Médio | Média | Esperas condicionais e evidências de falha |
-| RSK-14 | Divergência entre desafio e portal atual | Médio | Alta | Registro das adaptações na documentação |
-| RSK-15 | Dashboard de geração da API Key indisponível | Alto | Alta | Documentação do bloqueio e implementação de mocks |
-| RSK-16 | Mock divergir do contrato real da API | Alto | Média | Manter contratos versionados e executar testes reais assim que a chave estiver disponível |
-| RSK-17 | Resultado de performance do mock ser interpretado como performance real | Médio | Média | Identificar explicitamente o cenário HERO-05 como medição controlada |
+A análise de riscos considerou impacto, probabilidade e capacidade de detecção.
+
+| ID | Risco | Impacto | Probabilidade | Prioridade de tratamento | Mitigação |
+|---|---|---:|---:|---:|---|
+| RSK-01 | Página ou recurso externo indisponível | Alto | Média | Alta | Evidências automáticas, interceptação controlada e documentação da limitação |
+| RSK-02 | Dashboard de geração da API Key indisponível | Alto | Alta | Crítica | Implementação de API Mock e registro do bloqueio |
+| RSK-03 | Mock divergir do contrato real | Alto | Média | Alta | Contratos versionados e validação contra a API real quando a chave estiver disponível |
+| RSK-04 | Alterações no DOM ou em classes CSS | Alto | Média | Alta | Page Objects, componentes e centralização de locators |
+| RSK-05 | Animações contínuas impedirem cliques | Médio | Alta | Alta | Uso controlado de `dispatchEvent` apenas quando tecnicamente necessário |
+| RSK-06 | Imagens não carregarem | Alto | Média | Alta | Validação de `src`, `complete`, `naturalWidth`, `naturalHeight` e rolagem |
+| RSK-07 | IDs duplicados na listagem | Alto | Baixa | Média | Validação de unicidade de `data-id` |
+| RSK-08 | Itens finais inacessíveis por rolagem | Médio | Média | Média | Cenários do último item e elementos fora da área inicial |
+| RSK-09 | Erros JavaScript silenciosos | Alto | Média | Alta | Monitoramento de `console.error`, `pageerror` e logs estruturados |
+| RSK-10 | Interface quebrar em resoluções menores | Médio | Média | Média | Validação em desktop, tablet e mobile |
+| RSK-11 | Barreiras de acessibilidade | Alto | Alta | Alta | Auditoria Axe Core e registro dos achados |
+| RSK-12 | Múltiplos cliques duplicarem estado ou modal | Médio | Média | Média | Cenário transversal específico |
+| RSK-13 | Flakiness causada por CDN, rede ou terceiros | Médio | Média | Alta | Esperas condicionais, isolamento e evidências de falha |
+| RSK-14 | Dependência excessiva de dados fixos | Médio | Média | Média | Seleção por índice e identificadores dinâmicos |
+| RSK-15 | Cenários do desafio não existirem no portal atual | Médio | Alta | Média | Classificação como não aplicável ou candidato futuro |
+| RSK-16 | Performance mock ser confundida com performance real | Médio | Média | Média | Identificação explícita do cenário como medição controlada |
+| RSK-17 | Falta de rastreabilidade entre execução e documentação | Alto | Média | Alta | Catálogo, matriz automática, dashboard e relatórios JSON/HTML |
+| RSK-18 | Falha sem evidência suficiente para diagnóstico | Alto | Média | Alta | Screenshot, vídeo, trace, logs e anexos por cenário |
+
+### 4.1 Riscos críticos
+
+Os riscos mais relevantes são:
+
+1. indisponibilidade da API Key;
+2. divergência entre mock e API real;
+3. alterações no DOM;
+4. erros silenciosos;
+5. indisponibilidade de recursos externos;
+6. falhas sem evidência adequada.
+
+### 4.2 Estratégia de resposta ao risco
+
+As respostas adotadas foram:
+
+- **evitar**: não concentrar toda a cobertura na UI;
+- **mitigar**: utilizar Page Objects, mocks, logs e esperas condicionais;
+- **aceitar conscientemente**: limitações externas documentadas;
+- **monitorar**: registrar console, page errors, requests e respostas HTTP;
+- **transferir para camada adequada**: validar contrato e erros preferencialmente em API.
 
 ---
 
 ## 5. Estratégia de testes
 
-A estratégia segue uma abordagem em camadas.
+A estratégia foi baseada em risco, valor e sustentabilidade.
 
-### 5.1 Camada de API
+### 5.1 Princípios
 
-Concentra a maior cobertura das regras e contratos, por ser:
+- testar mais nas camadas rápidas e estáveis;
+- manter na UI apenas os fluxos críticos;
+- separar planejamento de execução;
+- evitar duplicidade de cobertura;
+- automatizar cenários com alto retorno;
+- não mascarar defeitos reais do produto;
+- gerar evidências suficientes para diagnóstico;
+- manter os testes independentes;
+- priorizar legibilidade e manutenção;
+- documentar limitações e decisões.
 
-- mais rápida;
-- menos frágil;
-- mais simples de diagnosticar;
-- adequada para cenários positivos e negativos;
-- apropriada para validação de contrato e tempo de resposta.
+### 5.2 Estratégia por camada
 
-Exemplos:
+#### API Mock
 
-- listar heróis;
-- buscar por nome;
-- buscar item inexistente;
-- consultar detalhes;
-- validar status HTTP;
-- validar estrutura JSON;
-- validar autenticação;
-- validar timeout e indisponibilidade.
+Responsável por:
 
-### 5.2 Camada de integração
+- contratos;
+- respostas positivas;
+- respostas negativas;
+- coleções vazias;
+- campos nulos;
+- busca exata e parcial;
+- validação de entrada;
+- tempo controlado.
 
-Valida a consistência entre dados, identificadores e fluxos.
+#### API Real
 
-Exemplos:
+Quando a chave estiver disponível, deverá complementar:
 
-- identificar o herói selecionado;
-- validar que o identificador da listagem corresponde ao detalhe;
-- validar alteração da URL;
-- verificar integridade dos IDs.
+- autenticação real;
+- status HTTP reais;
+- timeout real;
+- indisponibilidade real;
+- latência real;
+- contrato publicado pelo servidor.
 
-A integração direta API × frontend não será assumida sem evidência, pois durante o discovery foi observado que o portal não aparenta consumir diretamente a API pública do desafio.
+#### Integração
 
-### 5.3 Camada de UI
+Responsável por:
 
-Mantém uma quantidade menor de testes, concentrada nos fluxos de maior valor:
+- consistência de IDs;
+- coerência entre listagem e detalhe;
+- alteração de URL;
+- navegação entre estados;
+- integridade estrutural dos itens.
 
-- carregamento;
-- abertura da lista;
-- seleção de herói;
-- detalhe;
-- imagens;
+#### UI
+
+Responsável por:
+
+- carregamento da página;
+- exibição da lista;
+- navegação para detalhes;
+- renderização de imagens;
 - habilidades;
 - Lore;
-- navegação;
-- responsividade.
+- navegação anterior e próxima;
+- reabertura da lista;
+- comportamento em múltiplos cliques.
 
-### 5.4 Testes não funcionais
+#### Não funcional
 
-Incluem:
+Responsável por:
 
 - acessibilidade;
 - responsividade;
 - erros de console;
 - resiliência;
-- timeout;
-- indisponibilidade;
-- múltiplos cliques;
-- tempo de resposta da API.
+- observabilidade;
+- evidências;
+- estabilidade da suíte.
+
+### 5.3 Tipos de teste
+
+| Tipo | Objetivo |
+|---|---|
+| Smoke | Confirmar que o fluxo principal está disponível |
+| Funcional | Validar comportamento esperado |
+| Negativo | Validar entradas inválidas e ausência de resultados |
+| Contrato | Validar estrutura e tipos retornados |
+| Integração | Validar consistência entre dados e navegação |
+| Responsividade | Validar disponibilidade dos elementos em diferentes viewports |
+| Acessibilidade | Identificar violações automáticas WCAG |
+| Resiliência | Validar indisponibilidade, falha de recurso e múltiplos cliques |
+| Observabilidade | Detectar erros de console e exceções |
+| Performance controlada | Validar limite técnico em mock |
+| Regressão | Garantir que fluxos existentes continuem funcionando |
 
 ---
 
 ## 6. Critérios de priorização
 
-A prioridade foi definida considerando:
+A prioridade foi definida por meio dos seguintes critérios:
 
 1. impacto da falha para o usuário;
-2. frequência de uso;
-3. criticidade do fluxo;
+2. criticidade do fluxo;
+3. frequência de uso;
 4. probabilidade de regressão;
-5. facilidade de detecção manual;
-6. custo e estabilidade da automação;
-7. dependências externas;
-8. aderência aos objetivos do desafio.
+5. exposição a dependências externas;
+6. facilidade de detecção manual;
+7. custo de manutenção;
+8. estabilidade da automação;
+9. valor para o desafio;
+10. capacidade de execução na camada adequada.
 
-### Prioridade Alta
+### 6.1 Matriz de decisão
 
-- fluxo principal;
-- carregamento;
-- listagem;
-- navegação para detalhe;
-- imagens;
-- informações do herói;
-- IDs únicos;
-- erros de console;
-- contrato da API;
-- autenticação;
-- indisponibilidade.
+| Critério | Peso sugerido |
+|---|---:|
+| Impacto para o usuário | 25% |
+| Criticidade do fluxo | 20% |
+| Frequência de uso | 15% |
+| Probabilidade de regressão | 15% |
+| Dependência externa | 10% |
+| Custo de manutenção | 10% |
+| Aderência ao desafio | 5% |
 
-### Prioridade Média
+### 6.2 Classificação de prioridade
 
-- responsividade;
-- acessibilidade;
-- Lore;
-- navegação anterior e próxima;
-- reabertura da lista;
-- rolagem;
-- múltiplos cliques;
-- timeout.
+#### Alta
 
-### Prioridade Baixa
+Aplicada quando a falha:
 
-- funcionalidades não identificadas no portal;
-- validações visuais cosméticas;
-- cenários com baixo retorno e alta fragilidade.
+- bloqueia o fluxo principal;
+- impede o carregamento;
+- afeta listagem, detalhe ou imagens;
+- causa inconsistência de dados;
+- gera erro silencioso;
+- compromete contrato;
+- compromete acessibilidade crítica;
+- envolve indisponibilidade ou autenticação.
+
+#### Média
+
+Aplicada quando a falha:
+
+- afeta experiência, mas não bloqueia o fluxo principal;
+- aparece em navegação alternativa;
+- envolve responsividade;
+- envolve Lore;
+- envolve reabertura da lista;
+- envolve rolagem;
+- envolve múltiplos cliques;
+- envolve timeout controlado.
+
+#### Baixa
+
+Aplicada quando:
+
+- a funcionalidade não foi identificada;
+- o impacto é cosmético;
+- o cenário possui alta fragilidade e baixo retorno;
+- a validação depende de comportamento não estável;
+- o cenário não agrega valor proporcional ao custo.
+
+### 6.3 Critério de automação
+
+Um cenário é automatizado quando:
+
+- possui repetibilidade;
+- possui retorno relevante;
+- pode ser isolado;
+- possui resultado objetivo;
+- está na camada adequada;
+- não depende exclusivamente de avaliação visual humana;
+- contribui para regressão ou prevenção de defeitos.
+
+Um cenário pode não ser automatizado quando:
+
+- não existe na versão atual;
+- é altamente subjetivo;
+- exige validação manual especializada;
+- depende de serviço indisponível;
+- possui custo maior que o benefício;
+- não possui comportamento determinístico.
 
 ---
 
 ## 7. Distribuição por camada
 
-| Camada | Objetivo | Proporção esperada |
-|---|---|---:|
-| API | Contrato, regras, erros e desempenho | Maior cobertura |
-| Integração | Consistência de IDs e transições | Cobertura intermediária |
-| UI | Fluxos críticos e experiência do usuário | Cobertura seletiva |
-| Não funcional | Acessibilidade, responsividade e resiliência | Cenários direcionados |
+A distribuição segue o princípio de maior cobertura nas camadas mais rápidas e estáveis.
 
-A estratégia evita concentrar toda a cobertura na interface.
+| Camada | Objetivo | Característica | Cobertura |
+|---|---|---|---|
+| API Mock | Contratos e regras controladas | Rápida e determinística | Maior |
+| API Real | Integração com fornecedor | Dependente de chave e disponibilidade | Complementar |
+| Integração | Consistência entre IDs e navegação | Intermediária | Seletiva |
+| UI | Fluxos críticos do usuário | Mais lenta e sensível ao DOM | Enxuta |
+| Não funcional | Acessibilidade, responsividade e resiliência | Direcionada | Específica |
+
+### 7.1 Distribuição prática
+
+- API Mock: `HERO-01` a `HERO-05`, `BUS-01` a `BUS-05`, `DET-01` a `DET-05`;
+- UI: carregamento, listagem, detalhe, imagens, navegação e componentes;
+- Integração: IDs, URL, seleção e transição;
+- Não funcional: acessibilidade, responsividade, console e resiliência.
+
+### 7.2 Justificativa da distribuição
+
+A estratégia evita uma suíte excessivamente concentrada na interface. A UI foi reservada aos fluxos em que a experiência visual e a interação são indispensáveis. Contratos, respostas negativas e variações de dados foram mantidos na camada de API Mock por serem mais rápidos, estáveis e diagnósticos.
 
 ---
 
-### Classificação dos resultados
-
-Os cenários automatizados podem assumir os seguintes estados:
-
-| Situação | Descrição |
-|----------|-----------|
-| Implementado | Executado com sucesso utilizando a aplicação alvo |
-| Implementado em mock | Executado utilizando respostas simuladas baseadas no contrato oficial |
-| Bloqueado por dependência externa | Não executado devido à indisponibilidade da geração da API Key oficial |
-| Implementado parcialmente | Automatizado, porém dependente de validação complementar em ambiente real |
-
 ## 8. Abordagem de automação
 
-A automação foi implementada com:
+### 8.1 Tecnologias
 
 - Playwright;
 - TypeScript;
+- Node.js;
+- Axe Core;
+- Git;
+- HTML Reporter;
+- JSON Reporter.
+
+### 8.2 Arquitetura
+
+A suíte utiliza:
+
 - Page Object Model;
 - componentes reutilizáveis;
-- Axe Core;
-- execução por navegador;
-- screenshots em falhas;
-- vídeos em falhas;
-- traces em falhas;
-- relatório HTML;
-- relatório JSON;
-- matriz gerada automaticamente;
-- GitHub Actions.
+- fixtures;
+- mocks;
+- catálogo centralizado de cenários;
+- logger estruturado;
+- scripts de geração de matriz;
+- dashboard executivo;
+- relatórios automáticos.
 
-### Princípios utilizados
+### 8.3 Práticas adotadas
 
-- não automatizar apenas para aumentar quantidade;
-- preferir seletores semânticos;
-- evitar esperas fixas;
-- utilizar esperas condicionais;
-- centralizar interações em Page Objects;
-- separar listagem, detalhes e componentes;
-- executar cenários de forma independente;
-- gerar evidências automaticamente;
-- manter os dados de planejamento fora do código dos testes.
+- locators centralizados;
+- separação entre teste e implementação;
+- esperas condicionais;
+- ausência de sleeps fixos como estratégia principal;
+- isolamento por cenário;
+- execução paralela controlada;
+- dados mockados versionados;
+- cenários com IDs rastreáveis;
+- logs por teste;
+- evidências automáticas;
+- classificação de status;
+- manutenção do catálogo como fonte de planejamento.
+
+### 8.4 Logs e observabilidade
+
+Cada cenário pode gerar:
+
+- log estruturado;
+- início e fim;
+- etapas;
+- warnings;
+- erros;
+- timeout;
+- falha de assertion;
+- request failed;
+- erro de console;
+- page error;
+- duração;
+- status final.
+
+### 8.5 Evidências
+
+Em falhas, são mantidos:
+
+- screenshot;
+- vídeo;
+- trace;
+- stack trace;
+- execution log;
+- anexos;
+- JSON do Axe;
+- erros de console.
+
+### 8.6 Relatórios
+
+| Relatório | Finalidade |
+|---|---|
+| HTML Playwright | Análise detalhada da execução |
+| JSON Playwright | Fonte técnica para consolidação |
+| Matriz automática | Rastreabilidade entre planejamento e resultado |
+| Dashboard executivo | Visão gerencial |
+| Logs por cenário | Diagnóstico |
+| Relatórios Axe | Evidência de acessibilidade |
+
+### 8.7 Sustentabilidade
+
+A suíte foi estruturada para:
+
+- facilitar novos cenários;
+- reduzir duplicação;
+- limitar impacto de mudanças;
+- permitir execução por arquivo ou cenário;
+- permitir evolução para CI/CD;
+- separar API real e mock;
+- manter rastreabilidade automática.
 
 ---
 
 ## 9. Critérios de entrada
 
-- ambiente configurado;
-- Node.js, npm e Playwright instalados;
-- navegadores Playwright instalados;
-- portal disponível;
-- configuração válida;
-- dependências instaladas;
-- API Key disponível para testes autenticados.
+A execução pode iniciar quando:
+
+- Node.js e npm estão instalados;
+- dependências foram instaladas;
+- Playwright e navegadores estão disponíveis;
+- configuração TypeScript está válida;
+- portal está acessível;
+- fixtures e mocks estão versionados;
+- catálogo está válido;
+- API Key está disponível para testes reais, quando aplicável.
 
 ---
 
@@ -335,59 +508,92 @@ A automação foi implementada com:
 
 A execução é considerada concluída quando:
 
-- os cenários de alta prioridade foram executados;
+- cenários de alta prioridade foram executados;
 - falhas possuem evidências;
-- não conformidades foram registradas;
-- a matriz foi atualizada;
+- achados foram registrados;
+- matriz foi atualizada;
+- dashboard foi atualizado;
 - limitações foram documentadas;
-- o relatório HTML foi gerado;
-- os resultados relevantes foram revisados.
+- relatório HTML foi gerado;
+- logs foram revisados;
+- resultados foram analisados.
 
-Não é obrigatório que todos os testes estejam aprovados. Falhas reais do produto devem permanecer registradas.
+Não é obrigatório que todos os cenários estejam aprovados. Falhas reais e não conformidades devem permanecer visíveis.
 
 ---
 
-## 11. Evidências
+## 11. Classificação dos resultados
 
-As evidências incluem:
-
-- relatório HTML do Playwright;
-- relatório JSON;
-- screenshots;
-- vídeos;
-- traces;
-- anexos do Axe Core;
-- logs de console;
-- matriz de cenários;
-- histórico de commits.
+| Situação | Descrição |
+|---|---|
+| Implementado | Executado contra a aplicação alvo |
+| Implementado em mock | Executado com respostas simuladas |
+| Implementado parcialmente | Exige complemento em ambiente real |
+| Bloqueado por dependência externa | Não executado por indisponibilidade de serviço externo |
+| Não aplicável | Funcionalidade não existe na versão avaliada |
+| Candidato futuro | Previsto para evolução |
+| Aprovado | Execução concluída com sucesso |
+| Reprovado | Falha de validação ou comportamento |
+| Instável | Comportamento intermitente |
+| Executado com achados | Auditoria concluída com não conformidades encontradas |
 
 ---
 
 ## 12. Limitações conhecidas
 
-- a aplicação testada é externa;
-- não existe acesso ao código-fonte;
-- alguns elementos possuem animações contínuas;
-- alguns controles não possuem nome acessível;
-- o nome dos heróis na listagem está incorporado às imagens;
-- a API e o frontend podem utilizar fontes de dados independentes;
-- indisponibilidades de rede podem influenciar a execução;
-- testes Axe não substituem avaliação manual completa;
-- a API pública pode ficar temporariamente indisponível.
+- aplicação externa sem acesso ao código-fonte;
+- dependência de CDN e recursos de terceiros;
+- animações contínuas;
+- controles sem nome acessível;
+- nomes incorporados às imagens;
+- API real sem chave;
+- performance real não validada;
+- mobile validado por viewport;
+- acessibilidade automática não substitui avaliação manual;
+- mock pode divergir do contrato real;
+- mudanças externas podem impactar os testes.
 
 ---
 
-## 13. Uso de IA
+## 13. Melhorias futuras
 
-A IA foi utilizada como apoio para:
+- execução contra API real;
+- GitHub Actions;
+- publicação automática de relatórios;
+- testes visuais;
+- performance real;
+- Docker;
+- execução cross-browser contínua;
+- quality gates;
+- histórico de tendências;
+- integração com Jira;
+- contrato automatizado por schema;
+- monitoramento de flakiness.
 
-- estruturação inicial do framework;
-- sugestão de cenários;
+---
+
+## 14. Uso de Inteligência Artificial
+
+A IA foi utilizada como ferramenta de apoio para:
+
+- brainstorming de cenários;
 - revisão de código;
-- elaboração da documentação;
-- análise dos erros de execução;
-- organização da estratégia.
+- análise de erros;
+- organização da estratégia;
+- melhoria da documentação;
+- criação inicial de artefatos;
+- revisão de boas práticas.
 
-Todos os seletores, comportamentos e resultados foram validados manualmente no portal, no DevTools e por meio das execuções do Playwright.
+Todas as decisões, seletores, fluxos e resultados foram validados manualmente no portal, no DevTools e nas execuções do Playwright.
 
-As decisões finais de priorização, arquitetura, adaptação dos cenários e aceitação dos resultados permaneceram sob responsabilidade da profissional responsável pelo case.
+A responsabilidade final pela estratégia, priorização, arquitetura, implementação e aceite permaneceu com a autora do case.
+
+---
+
+## 15. Conclusão
+
+A estratégia adotada combina cobertura, velocidade, estabilidade e rastreabilidade.
+
+A automação foi distribuída de forma consciente entre API Mock, integração, UI e testes não funcionais. Os riscos foram tratados de acordo com impacto e probabilidade, e as limitações externas foram registradas de forma transparente.
+
+O resultado é uma suíte sustentável, orientada a risco e preparada para evolução futura.

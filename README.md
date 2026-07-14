@@ -1,427 +1,284 @@
-# ▶️ Como executar a automação
+# 🚀 Marvel Rivals QA Automation Framework
 
-## 1. Pré-requisitos
+> Framework de automação desenvolvido para o desafio técnico de
+> Engenharia de Qualidade, utilizando Playwright + TypeScript.
 
-Antes de executar o projeto, é necessário possuir:
+------------------------------------------------------------------------
 
-- Node.js 20 ou superior;
-- npm;
-- Git;
-- navegadores do Playwright;
-- Visual Studio Code, opcionalmente com a extensão oficial Playwright Test for VS Code.
+# Índice
 
-Confirme as instalações:
+-   Descrição do Projeto
+-   Objetivos
+-   Arquitetura
+-   Tecnologias
+-   Estratégia de Testes
+-   Estrutura do Projeto
+-   Instalação
+-   Execução da Automação
+-   Logs e Evidências
+-   Atualização da Matriz e Dashboard
+-   Como adicionar novos cenários
+-   Decisões Técnicas
+-   Limitações
+-   Próximas Evoluções
+-   Uso de IA
 
-```powershell
-node --version
-npm --version
-git --version
+------------------------------------------------------------------------
+
+# 1. Descrição do Projeto
+
+Este projeto automatiza os principais fluxos da aplicação Marvel Rivals,
+contemplando:
+
+-   Testes UI
+-   Testes de API Mock
+-   Acessibilidade (Axe)
+-   Responsividade
+-   Cenários transversais
+-   Dashboard Executivo
+-   Matriz automática de cenários
+-   Plano de Testes
+-   Evidências completas de execução
+
+A API oficial exige uma x-api-key. Como o portal para geração da chave
+permaneceu indisponível durante o desenvolvimento, os testes de API
+foram implementados utilizando mocks baseados na documentação oficial.
+
+------------------------------------------------------------------------
+
+# 2. Objetivos
+
+-   Automatizar fluxos críticos.
+-   Garantir rastreabilidade.
+-   Demonstrar boas práticas de Engenharia de Qualidade.
+-   Gerar documentação automaticamente.
+-   Facilitar manutenção e evolução do framework.
+
+------------------------------------------------------------------------
+
+# 3. Arquitetura
+
+``` text
+Tests
+ ├── UI
+ ├── API Mock
+ │
+ ├── Page Objects
+ ├── Components
+ ├── Fixtures
+ ├── Logger
+ │
+ ├── Reports
+ ├── Dashboard
+ └── Matriz
 ```
 
----
+------------------------------------------------------------------------
 
-## 2. Clonar o repositório
+# 4. Tecnologias
 
-```powershell
-git clone URL_DO_REPOSITORIO
+  Tecnologia      Finalidade
+  --------------- ----------------
+  Playwright      Automação UI
+  TypeScript      Linguagem
+  Node.js         Runtime
+  Axe Core        Acessibilidade
+  JSON Reporter   Dashboard
+  HTML Report     Evidências
+  Git             Versionamento
+
+------------------------------------------------------------------------
+
+# 5. Estratégia de Testes
+
+-   UI: fluxos do usuário.
+-   API Mock: validação de contratos.
+-   Responsividade.
+-   Acessibilidade.
+-   Cenários transversais.
+-   Logs estruturados.
+-   Evidências automáticas.
+
+------------------------------------------------------------------------
+
+# 6. Estrutura do Projeto
+
+``` text
+tests/
+pages/
+components/
+fixtures/
+mocks/
+utils/
+scripts/
+reports/
+docs/
 ```
 
-Acesse a pasta:
+------------------------------------------------------------------------
 
-```powershell
-cd marvel-rivals-app
-```
+# 7. Instalação
 
----
+## Pré-requisitos
 
-## 3. Instalar as dependências
+-   Node.js
+-   Git
+-   VS Code
 
-```powershell
+## Instalar dependências
+
+``` bash
 npm install
 ```
 
-Instale os navegadores utilizados pelo Playwright:
+## Instalar navegadores
 
-```powershell
+``` bash
 npx playwright install
 ```
 
-Para instalar apenas o Chromium:
+------------------------------------------------------------------------
 
-```powershell
-npx playwright install chromium
-```
-
----
-
-## Testes de API e estratégia de mocks
-
-A documentação da Marvel Rivals API exige autenticação por meio do cabeçalho `x-api-key`.
-
-Durante o desenvolvimento, o dashboard oficial de geração da chave permaneceu indisponível, impedindo a execução dos testes autenticados contra o ambiente real.
-
-Como mitigação, foram implementados mocks baseados nos contratos documentados para os seguintes grupos:
-
-- `HERO-01` a `HERO-05`;
-- `BUS-01` a `BUS-05`;
-- `DET-01` a `DET-05`.
-
-Os testes mockados permitem validar estrutura, regras, respostas vazias, erros, campos nulos e buscas com dados controlados.
-
-Essa abordagem não substitui a validação da API real. Os cenários reais permanecem condicionados à obtenção de uma API Key válida.
-
-Para executar os testes mockados:
-
-```powershell
-npm run test:api:mock
-
-
-# 🧪 Execução dos testes
+# 8. Execução da Automação
 
 ## Executar toda a suíte
 
-```powershell
-npm test
+``` bash
+npm run test:all
 ```
 
-Esse comando pode executar todos os projetos configurados no Playwright:
+## Executar apenas UI
 
-- Chromium;
-- Firefox;
-- WebKit.
-
-Durante o desenvolvimento, recomenda-se utilizar somente o Chromium para reduzir o tempo de execução.
-
----
-
-## Executar todos os testes de UI no Chromium
-
-```powershell
+``` bash
 npm run test:ui
 ```
 
-Comando equivalente:
+## Executar apenas API Mock
 
-```powershell
-npx playwright test tests/ui --project=chromium
+``` bash
+npm run test:api:mock
 ```
 
----
+## Executar um único cenário
 
-## Executar com o navegador visível
-
-```powershell
-npm run test:headed
+``` bash
+npx playwright test -g "UI-02"
 ```
 
-Ou:
+## Executar um arquivo
 
-```powershell
-npx playwright test tests/ui --project=chromium --headed
+``` bash
+npx playwright test tests/ui/heroes-list.spec.ts
 ```
 
-Mesmo em modo visual, o navegador é fechado automaticamente ao final de cada cenário. Esse comportamento garante o isolamento entre os testes.
+## Abrir relatório HTML
 
----
-
-## Executar apenas um arquivo
-
-Lista de heróis:
-
-```powershell
-npx playwright test tests/ui/heroes-list.spec.ts --project=chromium
+``` bash
+npx playwright show-report
 ```
 
-Detalhes do herói:
+------------------------------------------------------------------------
 
-```powershell
-npx playwright test tests/ui/hero-details.spec.ts --project=chromium
-```
+# 9. Logs e Evidências
 
-Responsividade:
+Cada cenário gera automaticamente:
 
-```powershell
-npx playwright test tests/ui/responsiveness.spec.ts --project=chromium
-```
+-   execution.log
+-   HTML Report
+-   JSON Report
+-   Screenshot (falhas)
+-   Vídeo (falhas)
+-   Trace (falhas)
+-   Relatórios Axe (quando aplicável)
 
-Acessibilidade:
+## Onde encontrar
 
-```powershell
-npx playwright test tests/ui/accessibility.spec.ts --project=chromium
-```
-
-Cenários transversais:
-
-```powershell
-npx playwright test tests/ui/transversal.spec.ts --project=chromium
-```
-
----
-
-## Executar somente um cenário
-
-Utilize o ID ou uma parte do nome do teste:
-
-```powershell
-npx playwright test --project=chromium -g "UI-02"
-```
+  Evidência       Local
+  --------------- --------------------------------------
+  HTML Report     playwright-report/
+  JSON Report     reports/
+  execution.log   Anexo no HTML Report e test-results/
+  Screenshot      test-results/
+  Vídeo           test-results/
+  Trace           test-results/
+  Dashboard       docs/dashboard/
+  Matriz          docs/matriz-de-cenarios.md
 
 Exemplo:
 
-```powershell
-npx playwright test tests/ui/heroes-list.spec.ts --project=chromium -g "deve exibir a lista"
+``` text
+[INFO] ETAPA: Abrindo lista
+[INFO] Quantidade encontrada: 38
+[WARN] Imagem bloqueada
+[INFO] Cenário concluído
 ```
 
----
+------------------------------------------------------------------------
 
-## Executar um cenário pelo número da linha
+# 10. Fluxo de Execução
 
-```powershell
-npx playwright test tests/ui/heroes-list.spec.ts:20 --project=chromium
+``` text
+Implementar cenário
+      ↓
+Executar testes
+      ↓
+Validar HTML Report
+      ↓
+Validar Logs
+      ↓
+Gerar Matriz
+      ↓
+Gerar Dashboard
+      ↓
+Revisar documentação
+      ↓
+Commit
+      ↓
+Push
 ```
 
-O Playwright executará o teste localizado próximo à linha informada.
+------------------------------------------------------------------------
 
----
+# 11. Como adicionar um novo cenário
 
-## Executar os testes um por vez
+Sempre que um novo cenário for criado, ele deve ser incluído no código da automação e também no catálogo oficial.
 
-```powershell
-npx playwright test tests/ui --project=chromium --workers=1
-```
+## 11.1 Criar o cenário automatizado
 
-Para acompanhar no navegador:
+Adicione o teste na camada adequada:
 
-```powershell
-npx playwright test tests/ui --project=chromium --workers=1 --headed
-```
+- `tests/ui` para cenários de interface;
+- `tests/api` para cenários de API ou API Mock;
+- `tests/ui/transversal.spec.ts` para comportamentos transversais;
+- `tests/ui/accessibility.spec.ts` para acessibilidade;
+- `tests/ui/responsiveness.spec.ts` para responsividade.
 
----
-
-## Executar pela aba Testing do VS Code
-
-Com a extensão **Playwright Test for VS Code** instalada:
-
-1. abra a aba `Testing`;
-2. expanda o projeto `chromium`;
-3. localize o arquivo e o cenário;
-4. clique no ícone `▶` para executar;
-5. clique em `Debug Test` para depurar.
-
-Essa é a opção recomendada durante o desenvolvimento e correção de cenários individuais.
-
----
-
-# 🐞 Como debugar os testes
-
-## Executar em modo debug
-
-```powershell
-npm run test:debug
-```
-
-Ou:
-
-```powershell
-npx playwright test tests/ui/heroes-list.spec.ts --project=chromium --debug
-```
-
-Para debugar somente um teste:
-
-```powershell
-npx playwright test tests/ui/heroes-list.spec.ts --project=chromium --debug -g "UI-02"
-```
-
-O Playwright Inspector permite:
-
-- avançar linha por linha;
-- visualizar os locators;
-- inspecionar elementos;
-- analisar console e rede;
-- acompanhar cada ação executada.
-
----
-
-## Executar no UI Mode
-
-```powershell
-npx playwright test --ui
-```
-
-O UI Mode permite selecionar um teste, analisar a linha do tempo e visualizar as ações executadas.
-
----
-
-## Pausar temporariamente um teste
-
-Durante uma investigação, pode ser utilizado:
-
-```typescript
-await page.pause();
-```
-
-Esse comando deve ser removido antes do commit.
-
-Também devem ser removidos antes da entrega:
-
-```typescript
-test.only(...)
-test.skip(...)
-```
-
-quando não houver justificativa documentada.
-
----
-
-# ➕ Como incluir um novo cenário automatizado
-
-## 1. Identificar a camada adequada
-
-Antes de implementar, avalie onde o cenário deve ser testado:
-
-| Camada | Utilização |
-|---|---|
-| API | Contratos, respostas HTTP, regras, erros e desempenho |
-| Integração | Consistência entre dados, IDs e transições |
-| UI | Fluxos críticos e experiência do usuário |
-| Não funcional | Acessibilidade, responsividade e resiliência |
-
-Um cenário não deve ser automatizado na UI quando puder ser validado de forma mais rápida e estável na API.
-
----
-
-## 2. Definir um identificador
-
-Utilize o padrão correspondente:
-
-```text
-UI-XX
-UI-LIST-XX
-UI-DET-XX
-TRV-XX
-HERO-XX
-BUS-XX
-DET-XX
-```
+O ID precisa aparecer no título do teste.
 
 Exemplo:
-
-```text
-UI-LIST-14
-```
-
-O ID precisa aparecer no título do teste para que os relatórios automáticos façam a correlação.
-
----
-
-## 3. Adicionar o teste ao arquivo adequado
-
-Exemplo em:
-
-```text
-tests/ui/heroes-list.spec.ts
-```
 
 ```typescript
 test(
   'UI-LIST-14 - deve fechar a lista de heróis',
-  async ({ page }) => {
+  async ({ page, logger }) => {
+    logger.step('Abrindo a lista de heróis');
+
     const heroesPage = new HeroesPage(page);
 
     await heroesPage.acessar();
     await heroesPage.abrirListaDeHerois();
-
     await heroesPage.fecharListaDeHerois();
 
-    await expect(heroesPage.heroesModal).not.toBeVisible();
+    await expect(
+      heroesPage.heroesModal,
+    ).not.toBeVisible();
+
+    logger.info('Lista fechada com sucesso');
   },
 );
 ```
 
----
-
-## 4. Encapsular interações no Page Object
-
-A lógica de interação não deve permanecer diretamente no teste.
-
-Exemplo em:
-
-```text
-pages/HeroesPage.ts
-```
-
-```typescript
-async fecharListaDeHerois(): Promise<void> {
-  await this.closeButton.dispatchEvent('click');
-
-  await expect(this.heroesModal).not.toBeVisible({
-    timeout: 15_000,
-  });
-}
-```
-
-O teste deve conter principalmente:
-
-- preparação;
-- execução do fluxo;
-- asserts relacionados ao comportamento esperado.
-
-Seletores e detalhes de interação devem ficar nos Page Objects ou componentes.
-
----
-
-## 5. Executar somente o novo cenário
-
-```powershell
-npx playwright test --project=chromium -g "UI-LIST-14" --headed
-```
-
-Depois, execute o arquivo completo:
-
-```powershell
-npx playwright test tests/ui/heroes-list.spec.ts --project=chromium
-```
-
-Por último, execute toda a suíte:
-
-```powershell
-npm run test:ui
-```
-
----
-
-# 📚 Como incluir o cenário no catálogo e na matriz
-
-A matriz é gerada a partir de duas fontes:
-
-```text
-docs/catalogo-cenarios.json
-reports/playwright-results.json
-```
-
-O catálogo contém informações de planejamento:
-
-- cenário;
-- camada;
-- funcionalidade;
-- prioridade;
-- decisão de automação;
-- situação;
-- categoria;
-- arquivo;
-- justificativa.
-
-O relatório JSON contém o resultado técnico da execução:
-
-- status;
-- duração;
-- navegador;
-- erros;
-- tentativas.
-
----
-
-## 1. Cadastrar o novo cenário
+## 11.2 Inserir o cenário no catálogo
 
 Abra:
 
@@ -429,7 +286,7 @@ Abra:
 docs/catalogo-cenarios.json
 ```
 
-Inclua uma nova entrada:
+Adicione uma entrada utilizando exatamente o mesmo ID do teste:
 
 ```json
 "UI-LIST-14": {
@@ -445,16 +302,23 @@ Inclua uma nova entrada:
 }
 ```
 
-É necessário manter o JSON válido, observando:
+O catálogo contém as informações de planejamento que não existem no relatório técnico do Playwright:
 
-- vírgulas entre os registros;
-- aspas duplas;
-- ausência de vírgula depois do último item;
-- ausência de comentários.
+- descrição do cenário;
+- camada;
+- funcionalidade;
+- prioridade;
+- decisão de automação;
+- situação;
+- categoria;
+- arquivo;
+- justificativa.
 
----
+O ID do catálogo deve ser idêntico ao ID utilizado no título do teste. Caso contrário, a matriz e o dashboard não conseguirão relacionar o cenário com o resultado da execução.
 
-## 2. Validar o catálogo
+## 11.3 Validar o catálogo JSON
+
+Após alterar o catálogo, execute:
 
 ```powershell
 node -e "JSON.parse(require('fs').readFileSync('docs/catalogo-cenarios.json','utf8')); console.log('Catálogo JSON válido')"
@@ -466,343 +330,187 @@ Resultado esperado:
 Catálogo JSON válido
 ```
 
----
+Confira:
 
-## 3. Executar os testes
+- vírgulas entre os registros;
+- aspas duplas;
+- ausência de comentários;
+- ausência de vírgula depois do último registro.
+
+## 11.4 Executar o novo cenário
+
+Execute somente o cenário recém-criado:
 
 ```powershell
-npm run test:ui
+npx playwright test --project=chromium -g "UI-LIST-14"
 ```
 
-O Playwright atualizará:
+Depois execute o arquivo completo:
+
+```powershell
+npx playwright test tests/ui/heroes-list.spec.ts --project=chromium
+```
+
+Por fim, execute toda a regressão:
+
+```powershell
+npm run test:all
+```
+
+## 11.5 Atualizar matriz e dashboard
+
+A execução atualiza:
 
 ```text
 reports/playwright-results.json
 ```
 
----
-
-## 4. Atualizar a matriz automaticamente
+Gere novamente a matriz:
 
 ```powershell
 npm run matrix
 ```
 
-O arquivo atualizado será:
-
-```text
-docs/matriz-de-cenarios.md
-```
-
-A matriz consolida:
-
-- dados de planejamento do catálogo;
-- status da última execução;
-- duração;
-- navegador;
-- cenário implementado ou pendente.
-
-O arquivo `matriz-de-cenarios.md` não deve ser editado manualmente. Alterações de planejamento devem ser feitas no catálogo.
-
----
-
-## Situação dos Cenários
-
-Os cenários apresentados nos relatórios utilizam a seguinte classificação:
-
-| Situação | Significado |
-|----------|-------------|
-| Implementado | Cenário automatizado e executado contra a aplicação |
-| Implementado em mock | Cenário automatizado utilizando respostas simuladas devido à indisponibilidade da API real |
-| Bloqueado por dependência externa | Não foi possível executar por indisponibilidade do serviço externo (API Key) |
-| Implementado parcialmente | O cenário foi automatizado, porém possui limitações conhecidas (ex.: performance em ambiente mock) |
-| Não aplicável | Cenário não se aplica à versão atual da aplicação |
-
-# 📊 Como gerar os relatórios de qualidade
-
-## Relatório HTML oficial do Playwright
-
-É gerado automaticamente durante a execução:
-
-```text
-playwright-report/index.html
-```
-
-Para abrir:
-
-```powershell
-npm run report
-```
-
-Ou:
-
-```powershell
-npx playwright show-report
-```
-
-Esse relatório apresenta:
-
-- testes aprovados e reprovados;
-- duração;
-- passos executados;
-- erros;
-- anexos;
-- screenshots;
-- vídeos;
-- traces.
-
----
-
-## Relatório JSON
-
-É gerado em:
-
-```text
-reports/playwright-results.json
-```
-
-Esse arquivo alimenta:
-
-- matriz automática;
-- dashboard executivo;
-- futuras integrações;
-- indicadores de qualidade.
-
-Não deve ser alterado manualmente.
-
----
-
-## Matriz automática
-
-Para atualizar:
-
-```powershell
-npm run matrix
-```
-
-Saída:
-
-```text
-docs/matriz-de-cenarios.md
-```
-
----
-
-## Dashboard executivo
-
-Para gerar:
+Depois gere o dashboard:
 
 ```powershell
 npm run dashboard
 ```
 
-Saída:
-
-```text
-reports/quality-dashboard.html
-```
-
-Para abrir no Windows:
-
-```powershell
-start reports\quality-dashboard.html
-```
-
-O dashboard apresenta:
-
-- quantidade de cenários catalogados;
-- aprovados;
-- reprovados;
-- instáveis;
-- taxa de sucesso;
-- duração total e média;
-- cenário mais lento;
-- distribuição por camada;
-- distribuição por prioridade;
-- distribuição por categoria;
-- resultado detalhado.
-
----
-
-## Gerar matriz e dashboard juntos
+Ou execute os dois juntos:
 
 ```powershell
 npm run docs:quality
 ```
 
-Esse comando deve executar:
+## 11.6 Revisar os resultados
+
+Abra o relatório HTML:
+
+```powershell
+npx playwright show-report
+```
+
+Confirme:
+
+- status do novo cenário;
+- anexo `execution-log`;
+- duração;
+- navegador;
+- erros ou warnings;
+- screenshots, vídeos e traces em caso de falha;
+- presença do cenário em `docs/matriz-de-cenarios.md`;
+- presença do cenário em `reports/quality-dashboard.html`.
+
+## 11.7 Fluxo resumido
 
 ```text
+Criar o teste
+      ↓
+Adicionar o mesmo ID ao catalogo-cenarios.json
+      ↓
+Validar o JSON do catálogo
+      ↓
+Executar o novo cenário
+      ↓
+Executar a regressão
+      ↓
+Gerar matriz
+      ↓
+Gerar dashboard
+      ↓
+Revisar logs e evidências
+      ↓
+Commit
+      ↓
+Push
+```
+
+------------------------------------------------------------------------
+
+# 12. Atualização da Matriz de Cenários
+
+Sempre que um novo cenário for criado ou alterado:
+
+``` bash
 npm run matrix
-        ↓
+```
+
+A matriz será atualizada a partir do JSON do Playwright.
+
+------------------------------------------------------------------------
+
+# 13. Atualização do Dashboard
+
+Após executar os testes:
+
+``` bash
 npm run dashboard
 ```
 
----
+O dashboard consolida automaticamente os resultados da execução.
 
-## Executar o fluxo completo de qualidade
+------------------------------------------------------------------------
 
-```powershell
-npm run quality
-```
+# 14. Decisões Técnicas
 
-O fluxo completo deve:
+-   Page Object Model.
+-   Componentização.
+-   Logger estruturado.
+-   API Mock baseada na documentação oficial.
+-   Dashboard automático.
+-   Matriz automática.
+-   HTML Report do Playwright.
+-   Axe Core para acessibilidade.
 
-1. executar os testes de UI no Chromium;
-2. gerar o relatório HTML;
-3. gerar o relatório JSON;
-4. atualizar a matriz;
-5. gerar o dashboard;
-6. manter o código de erro caso existam testes reprovados.
+------------------------------------------------------------------------
 
-Essa última característica é importante para integração futura com CI/CD.
+# 15. Limitações
 
----
+  -----------------------------------------------------------------------
+  Item                    Observação
+  ----------------------- -----------------------------------------------
+  API Real                Não utilizada devido à indisponibilidade da
+                          geração da API Key
 
-# 📁 Localização dos artefatos
+  Performance             Validada apenas em Mock
 
-| Artefato | Localização |
-|---|---|
-| Relatório HTML Playwright | `playwright-report/index.html` |
-| Relatório JSON | `reports/playwright-results.json` |
-| Dashboard executivo | `reports/quality-dashboard.html` |
-| Matriz automática | `docs/matriz-de-cenarios.md` |
-| Catálogo de cenários | `docs/catalogo-cenarios.json` |
-| Plano de testes | `docs/plano-de-testes.md` |
-| Evidências de falha | `test-results/` |
-| Screenshots | `test-results/<teste>/` |
-| Vídeos | `test-results/<teste>/video.webm` |
-| Traces | `test-results/<teste>/trace.zip` |
-| Auditoria Axe | anexos do relatório Playwright |
+  Mobile                  Viewports simuladas
 
----
+  Cross Browser           Foco principal em Chromium
+  -----------------------------------------------------------------------
 
-# 📸 Evidências de falha
+------------------------------------------------------------------------
 
-O projeto está configurado para gerar:
+# 16. Próximas Evoluções
 
-```typescript
-use: {
-  trace: 'retain-on-failure',
-  screenshot: 'only-on-failure',
-  video: 'retain-on-failure',
-}
-```
+-   GitHub Actions
+-   Docker
+-   Integração com API Real
+-   Testes Visuais
+-   Mutation Testing
+-   Performance Real
+-   Integração Jira
 
-Quando um teste falhar, as evidências serão armazenadas em:
+------------------------------------------------------------------------
 
-```text
-test-results/
-```
+# 17. Uso de IA
 
-Para abrir um trace:
+A IA foi utilizada como apoio para:
 
-```powershell
-npx playwright show-trace caminho\para\trace.zip
-```
+-   brainstorming de cenários;
+-   revisão de código;
+-   melhoria da documentação;
+-   organização da arquitetura;
+-   geração do plano de testes;
+-   apoio na criação da matriz e dashboard.
 
----
+Todas as implementações foram revisadas e validadas manualmente.
 
-# ♿ Relatório de acessibilidade
 
-O cenário `UI-07` utiliza Axe Core.
+------------------------------------------------------------------------
 
-As violações encontradas não significam falha da automação. Elas representam não conformidades reais do portal analisado.
+## Licença
 
-Os resultados são anexados ao relatório do Playwright em formato JSON.
-
-Foram identificados achados como:
-
-- ausência do atributo `lang`;
-- imagens sem texto alternativo;
-- links sem nome acessível;
-- controles sem `aria-label`.
-
-O teste deve confirmar que a auditoria foi executada e gerar evidências, sem ocultar os achados encontrados.
-
----
-
-# 🔄 Fluxo recomendado para novas alterações
-
-Sempre que um novo cenário for implementado:
-
-```text
-1. Analisar o risco
-2. Escolher a camada adequada
-3. Definir o ID
-4. Implementar o teste
-5. Atualizar Page Object ou componente
-6. Executar apenas o novo cenário
-7. Executar o arquivo completo
-8. Executar a suíte de regressão
-9. Atualizar catalogo-cenarios.json
-10. Gerar a matriz
-11. Gerar o dashboard
-12. Revisar os relatórios
-13. Realizar o commit
-```
-
-Comandos:
-
-```powershell
-npx playwright test --project=chromium -g "ID-DO-CENARIO"
-npm run test:ui
-npm run matrix
-npm run dashboard
-git status
-git add .
-git commit -m "test(ui): adiciona cenário ..."
-```
-
----
-
-# ⚙️ Scripts disponíveis
-
-A seção `scripts` do `package.json` deve possuir uma estrutura semelhante:
-
-```json
-"scripts": {
-  "test": "playwright test",
-  "test:ui": "playwright test tests/ui --project=chromium",
-  "test:api:mock": "playwright test tests/api/mock-heroes.spec.ts tests/api/mock-search.spec.ts tests/api/mock-details.spec.ts --project=chromium",
-  "test:all": "playwright test tests/ui tests/api --project=chromium",
-  "test:headed": "playwright test tests/ui --project=chromium --headed",
-  "test:debug": "playwright test --debug",
-  "matrix": "node scripts/gerar-matriz.cjs",
-  "dashboard": "node scripts/gerar-dashboard.cjs",
-  "docs:quality": "npm run matrix && npm run dashboard",
-  "quality": "node scripts/executar-qualidade.cjs",
-  "report": "playwright show-report"
-}
-```
-
-Não devem existir dois blocos `"scripts"` no `package.json`.
-
----
-
-# ✅ Checklist antes do commit
-
-Execute:
-
-```powershell
-npx tsc --noEmit
-npm run test:ui
-npm run matrix
-npm run dashboard
-```
-
-Depois confira:
-
-```powershell
-git status
-```
-
-Verifique também:
-
-- ausência de `test.only`;
-- ausência de `page.pause()`;
-- ausência de chaves ou credenciais;
-- documentação atualizada;
-- matriz gerada;
-- dashboard atualizado;
-- nenhum arquivo temporário indevido preparado para commit.
+Projeto desenvolvido exclusivamente para fins de avaliação técnica e
+demonstração de conhecimentos em Engenharia de Qualidade.
