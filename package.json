@@ -5,17 +5,25 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
-    "test:api": "playwright test tests/api",
-    "test:ui": "playwright test tests/ui",
+    "test:ui": "playwright test tests/ui --project=chromium",
     "test:headed": "playwright test --headed",
     "test:debug": "playwright test --debug",
-    "report": "playwright show-report"
+    "test:report": "playwright test tests/ui --project=chromium",
+    "matrix": "node scripts/gerar-matriz.cjs",
+    "quality": "node scripts/executar-qualidade.cjs",
+    "report": "playwright show-report",
+    "dashboard": "node scripts/gerar-dashboard.cjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "@axe-core/playwright": "^4.12.1",
     "@playwright/test": "^1.61.1",
-    "@types/node": "^26.1.1"
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2"
   }
 }
