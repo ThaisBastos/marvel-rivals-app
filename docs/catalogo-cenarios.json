@@ -8,7 +8,12 @@
         "situacao": "Implementado",
         "categoria": "Smoke",
         "arquivo": "tests/ui/hero-details.spec.ts",
-        "justificativa": "O carregamento inicial é pré-condição para os demais fluxos da interface."
+        "justificativa": "O carregamento inicial é pré-condição para os demais fluxos da interface.",
+        "criteriosAceitacao": [
+            "A página deve carregar sem erro bloqueante",
+            "A área de detalhes deve estar visível",
+            "As informações principais do herói devem ser exibidas"
+        ]
     },
     "UI-02": {
         "cenario": "Validar exibição da lista de heróis",
@@ -19,7 +24,11 @@
         "situacao": "Implementado",
         "categoria": "Funcional",
         "arquivo": "tests/ui/heroes-list.spec.ts",
-        "justificativa": "A listagem é uma funcionalidade central do portal."
+        "justificativa": "A listagem é uma funcionalidade central do portal.",
+        "criteriosAceitacao": [
+            "O modal de seleção deve estar visível",
+            "A lista deve conter pelo menos um herói"
+        ]
     },
     "UI-03": {
         "cenario": "Validar navegação para detalhes",
@@ -30,7 +39,12 @@
         "situacao": "Implementado",
         "categoria": "Fluxo principal",
         "arquivo": "tests/ui/heroes-list.spec.ts",
-        "justificativa": "Valida a continuidade do principal fluxo entre seleção e detalhe."
+        "justificativa": "Valida a continuidade do principal fluxo entre seleção e detalhe.",
+        "criteriosAceitacao": [
+            "O herói selecionado deve abrir o detalhe",
+            "A URL deve refletir o herói selecionado",
+            "O nome do herói deve estar visível"
+        ]
     },
     "UI-04": {
         "cenario": "Validar filtros disponíveis",
@@ -41,7 +55,11 @@
         "situacao": "Não aplicável",
         "categoria": "Funcional",
         "arquivo": "",
-        "justificativa": "Não foram identificados filtros funcionais na versão analisada do portal."
+        "justificativa": "Não foram identificados filtros funcionais na versão analisada do portal.",
+        "criteriosAceitacao": [
+            "Filtros funcionais devem estar disponíveis",
+            "A listagem deve refletir o filtro aplicado"
+        ]
     },
     "UI-05": {
         "cenario": "Validar renderização das imagens",
@@ -52,7 +70,12 @@
         "situacao": "Implementado",
         "categoria": "Renderização",
         "arquivo": "tests/ui/heroes-list.spec.ts",
-        "justificativa": "As imagens são essenciais para a identificação visual dos personagens."
+        "justificativa": "As imagens são essenciais para a identificação visual dos personagens.",
+        "criteriosAceitacao": [
+            "As imagens devem possuir src",
+            "As imagens devem concluir o carregamento",
+            "naturalWidth deve ser maior que zero"
+        ]
     },
     "UI-06": {
         "cenario": "Validar responsividade básica",
@@ -63,7 +86,12 @@
         "situacao": "Implementado",
         "categoria": "Compatibilidade",
         "arquivo": "tests/ui/responsiveness.spec.ts",
-        "justificativa": "Valida os elementos principais em desktop, tablet e mobile."
+        "justificativa": "Valida os elementos principais em desktop, tablet e mobile.",
+        "criteriosAceitacao": [
+            "A área principal deve permanecer visível",
+            "O botão More Heroes deve permanecer visível",
+            "Os elementos principais devem estar utilizáveis nas três viewports"
+        ]
     },
     "UI-07": {
         "cenario": "Validar acessibilidade básica",
@@ -74,7 +102,12 @@
         "situacao": "Implementado com achados",
         "categoria": "Acessibilidade",
         "arquivo": "tests/ui/accessibility.spec.ts",
-        "justificativa": "Executa auditoria automática com Axe Core e registra violações WCAG encontradas."
+        "justificativa": "Executa auditoria automática com Axe Core e registra violações WCAG encontradas.",
+        "criteriosAceitacao": [
+            "A auditoria deve ser executada pelo Axe Core",
+            "O resultado deve possuir estrutura válida",
+            "As violações devem ser registradas como evidência"
+        ]
     },
     "UI-08": {
         "cenario": "Validar comportamento em falha de carregamento",
@@ -85,7 +118,12 @@
         "situacao": "Implementado",
         "categoria": "Resiliência",
         "arquivo": "tests/ui/transversal.spec.ts",
-        "justificativa": "Simula falha de imagem e verifica se a lista permanece utilizável."
+        "justificativa": "Simula falha de imagem e verifica se a lista permanece utilizável.",
+        "criteriosAceitacao": [
+            "Uma falha controlada de imagem deve ser simulada",
+            "O modal deve continuar visível",
+            "A lista deve continuar utilizável"
+        ]
     },
     "UI-LIST-04": {
         "cenario": "Validar identificadores válidos e índices sequenciais",
@@ -96,7 +134,12 @@
         "situacao": "Implementado",
         "categoria": "Integridade",
         "arquivo": "tests/ui/heroes-list.spec.ts",
-        "justificativa": "Garante a integridade estrutural dos itens da listagem."
+        "justificativa": "Garante a integridade estrutural dos itens da listagem.",
+        "criteriosAceitacao": [
+            "Todos os itens devem possuir data-id válido",
+            "Todos os itens devem possuir data-index válido",
+            "Os índices devem ser sequenciais"
+        ]
     },
     "UI-LIST-06": {
         "cenario": "Validar que não existem IDs duplicados",
@@ -107,7 +150,10 @@
         "situacao": "Implementado",
         "categoria": "Integridade",
         "arquivo": "tests/ui/heroes-list.spec.ts",
-        "justificativa": "IDs duplicados podem causar navegação incorreta ou exibição de dados inconsistentes."
+        "justificativa": "IDs duplicados podem causar navegação incorreta ou exibição de dados inconsistentes.",
+        "criteriosAceitacao": [
+            "A quantidade de IDs únicos deve ser igual à quantidade total de IDs"
+        ]
     },
     "UI-LIST-10": {
         "cenario": "Selecionar um herói no meio da lista",
@@ -118,7 +164,11 @@
         "situacao": "Implementado",
         "categoria": "Fluxo alternativo",
         "arquivo": "tests/ui/heroes-list.spec.ts",
-        "justificativa": "Amplia a cobertura além dos primeiros itens da listagem."
+        "justificativa": "Amplia a cobertura além dos primeiros itens da listagem.",
+        "criteriosAceitacao": [
+            "Um herói no meio da lista deve ser selecionável",
+            "O detalhe do herói deve ser exibido"
+        ]
     },
     "UI-LIST-11": {
         "cenario": "Selecionar o último herói da lista",
@@ -129,7 +179,12 @@
         "situacao": "Implementado",
         "categoria": "Fluxo alternativo",
         "arquivo": "tests/ui/heroes-list.spec.ts",
-        "justificativa": "Valida rolagem, limite da coleção e seleção de itens distantes."
+        "justificativa": "Valida rolagem, limite da coleção e seleção de itens distantes.",
+        "criteriosAceitacao": [
+            "O último herói deve ser alcançável",
+            "O último herói deve ser selecionável",
+            "O detalhe deve ser exibido"
+        ]
     },
     "UI-LIST-12": {
         "cenario": "Acessar itens fora da área inicialmente visível",
@@ -140,7 +195,11 @@
         "situacao": "Implementado",
         "categoria": "Scroll",
         "arquivo": "tests/ui/heroes-list.spec.ts",
-        "justificativa": "Garante que todos os heróis possam ser alcançados por rolagem."
+        "justificativa": "Garante que todos os heróis possam ser alcançados por rolagem.",
+        "criteriosAceitacao": [
+            "O último item deve ser alcançado por rolagem",
+            "O item deve ficar visível após o scroll"
+        ]
     },
     "UI-LIST-13": {
         "cenario": "Reabrir a lista após selecionar um herói",
@@ -151,7 +210,11 @@
         "situacao": "Implementado",
         "categoria": "Fluxo",
         "arquivo": "tests/ui/heroes-list.spec.ts",
-        "justificativa": "Valida a reutilização do modal após mudança de estado."
+        "justificativa": "Valida a reutilização do modal após mudança de estado.",
+        "criteriosAceitacao": [
+            "A lista deve poder ser aberta novamente",
+            "O modal deve ficar visível após a reabertura"
+        ]
     },
     "UI-DET-03": {
         "cenario": "Validar imagem principal do herói",
@@ -162,7 +225,11 @@
         "situacao": "Implementado",
         "categoria": "Renderização",
         "arquivo": "tests/ui/hero-details.spec.ts",
-        "justificativa": "Garante que pelo menos uma imagem válida do herói seja carregada."
+        "justificativa": "Garante que pelo menos uma imagem válida do herói seja carregada.",
+        "criteriosAceitacao": [
+            "A imagem principal deve concluir o carregamento",
+            "A dimensão natural deve ser maior que zero"
+        ]
     },
     "UI-DET-04": {
         "cenario": "Validar exibição das habilidades",
@@ -173,7 +240,12 @@
         "situacao": "Implementado",
         "categoria": "Funcional",
         "arquivo": "tests/ui/hero-details.spec.ts",
-        "justificativa": "As habilidades são informações centrais do personagem."
+        "justificativa": "As habilidades são informações centrais do personagem.",
+        "criteriosAceitacao": [
+            "O botão de habilidades deve responder",
+            "A seção deve ficar visível",
+            "Título e conteúdo devem ser exibidos"
+        ]
     },
     "UI-DET-05": {
         "cenario": "Validar exibição da Lore",
@@ -184,7 +256,12 @@
         "situacao": "Implementado",
         "categoria": "Funcional",
         "arquivo": "tests/ui/hero-details.spec.ts",
-        "justificativa": "Valida a apresentação das informações complementares do herói."
+        "justificativa": "Valida a apresentação das informações complementares do herói.",
+        "criteriosAceitacao": [
+            "O botão de Lore deve responder",
+            "A seção deve ficar visível",
+            "O conteúdo da história deve ser exibido"
+        ]
     },
     "UI-DET-06": {
         "cenario": "Navegar para o próximo herói",
@@ -195,7 +272,11 @@
         "situacao": "Implementado",
         "categoria": "Navegação",
         "arquivo": "tests/ui/hero-details.spec.ts",
-        "justificativa": "Valida a navegação sequencial entre personagens."
+        "justificativa": "Valida a navegação sequencial entre personagens.",
+        "criteriosAceitacao": [
+            "A ação de próximo deve alterar o herói",
+            "A navegação deve concluir sem erro"
+        ]
     },
     "UI-DET-07": {
         "cenario": "Navegar para o herói anterior",
@@ -206,7 +287,11 @@
         "situacao": "Implementado",
         "categoria": "Navegação",
         "arquivo": "tests/ui/hero-details.spec.ts",
-        "justificativa": "Valida a navegação regressiva entre personagens."
+        "justificativa": "Valida a navegação regressiva entre personagens.",
+        "criteriosAceitacao": [
+            "A ação de anterior deve alterar o herói",
+            "A navegação deve concluir sem erro"
+        ]
     },
     "TRV-01": {
         "cenario": "Validar loading durante requisição",
@@ -217,7 +302,11 @@
         "situacao": "Candidato futuro",
         "categoria": "Resiliência",
         "arquivo": "",
-        "justificativa": "Não foi identificado um indicador de loading estável. O cenário depende da interceptação de uma requisição específica."
+        "justificativa": "Não foi identificado um indicador de loading estável. O cenário depende da interceptação de uma requisição específica.",
+        "criteriosAceitacao": [
+            "O loading deve ser exibido durante a requisição",
+            "O loading deve desaparecer após a conclusão"
+        ]
     },
     "TRV-02": {
         "cenario": "Validar erro de API",
@@ -228,7 +317,12 @@
         "situacao": "Pendente de API",
         "categoria": "Negativo",
         "arquivo": "",
-        "justificativa": "Respostas 4xx e 5xx devem ser validadas diretamente na camada de API."
+        "justificativa": "Respostas 4xx e 5xx devem ser validadas diretamente na camada de API.",
+        "criteriosAceitacao": [
+            "A resposta de erro deve ser tratada",
+            "Status e mensagem devem ser registrados",
+            "A aplicação não deve quebrar silenciosamente"
+        ]
     },
     "TRV-03": {
         "cenario": "Validar timeout",
@@ -239,7 +333,11 @@
         "situacao": "Pendente",
         "categoria": "Resiliência",
         "arquivo": "",
-        "justificativa": "O timeout deve ser validado preferencialmente na API ou por interceptação de endpoint específico."
+        "justificativa": "O timeout deve ser validado preferencialmente na API ou por interceptação de endpoint específico.",
+        "criteriosAceitacao": [
+            "O timeout deve ser detectado",
+            "A falha deve gerar evidência"
+        ]
     },
     "TRV-04": {
         "cenario": "Validar comportamento em múltiplos cliques",
@@ -250,7 +348,11 @@
         "situacao": "Implementado",
         "categoria": "Resiliência",
         "arquivo": "tests/ui/transversal.spec.ts",
-        "justificativa": "Garante que múltiplos eventos não criem modais duplicados."
+        "justificativa": "Garante que múltiplos eventos não criem modais duplicados.",
+        "criteriosAceitacao": [
+            "Múltiplos cliques devem abrir apenas um modal",
+            "Deve existir exatamente um modal ativo"
+        ]
     },
     "TRV-05": {
         "cenario": "Validar console sem erros",
@@ -261,7 +363,11 @@
         "situacao": "Implementado",
         "categoria": "Observabilidade",
         "arquivo": "tests/ui/transversal.spec.ts",
-        "justificativa": "Detecta falhas JavaScript silenciosas durante a execução."
+        "justificativa": "Detecta falhas JavaScript silenciosas durante a execução.",
+        "criteriosAceitacao": [
+            "Nenhum console.error deve ser registrado",
+            "Nenhum erro JavaScript não tratado deve ocorrer"
+        ]
     },
     "TRV-06": {
         "cenario": "Validar tratamento de indisponibilidade da API",
@@ -272,7 +378,12 @@
         "situacao": "Parcialmente implementado",
         "categoria": "Resiliência",
         "arquivo": "tests/ui/transversal.spec.ts",
-        "justificativa": "Na UI foi simulada falha de recurso. A indisponibilidade da API deve ser complementada na camada de API."
+        "justificativa": "Na UI foi simulada falha de recurso. A indisponibilidade da API deve ser complementada na camada de API.",
+        "criteriosAceitacao": [
+            "A indisponibilidade deve ser detectada",
+            "A aplicação deve permanecer utilizável quando aplicável",
+            "A falha deve gerar evidências"
+        ]
     },
     "HERO-01": {
         "cenario": "Listar heróis com sucesso",
@@ -283,7 +394,12 @@
         "situacao": "Implementado em mock",
         "categoria": "Funcional",
         "arquivo": "tests/api/mock-heroes.spec.ts",
-        "justificativa": "Valida o retorno positivo da listagem utilizando resposta controlada baseada no contrato documentado. A execução na API real permanece bloqueada pela indisponibilidade do dashboard de geração da API Key."
+        "justificativa": "Valida o retorno positivo da listagem utilizando resposta controlada baseada no contrato documentado. A execução na API real permanece bloqueada pela indisponibilidade do dashboard de geração da API Key.",
+        "criteriosAceitacao": [
+            "Status igual a 200",
+            "Campo status igual a success",
+            "Coleção heroes com pelo menos um registro"
+        ]
     },
     "HERO-02": {
         "cenario": "Validar estrutura da resposta",
@@ -294,7 +410,12 @@
         "situacao": "Implementado em mock",
         "categoria": "Contrato",
         "arquivo": "tests/api/mock-heroes.spec.ts",
-        "justificativa": "Valida campos obrigatórios, tipos e estrutura esperada da resposta com base na documentação disponível."
+        "justificativa": "Valida campos obrigatórios, tipos e estrutura esperada da resposta com base na documentação disponível.",
+        "criteriosAceitacao": [
+            "A resposta deve conter status e heroes",
+            "Cada herói deve conter id, name, alias, role, abilities e imageUrl",
+            "Cada habilidade deve conter ability_name, cooldown e description"
+        ]
     },
     "HERO-03": {
         "cenario": "Validar quantidade de registros retornados",
@@ -305,7 +426,10 @@
         "situacao": "Implementado em mock",
         "categoria": "Funcional",
         "arquivo": "tests/api/mock-heroes.spec.ts",
-        "justificativa": "Utiliza uma fixture controlada para validar a quantidade esperada de registros."
+        "justificativa": "Utiliza uma fixture controlada para validar a quantidade esperada de registros.",
+        "criteriosAceitacao": [
+            "A quantidade retornada deve ser igual à quantidade esperada na fixture"
+        ]
     },
     "HERO-04": {
         "cenario": "Validar comportamento sem resultados",
@@ -316,7 +440,12 @@
         "situacao": "Implementado em mock",
         "categoria": "Negativo",
         "arquivo": "tests/api/mock-heroes.spec.ts",
-        "justificativa": "Valida o comportamento do contrato quando a coleção retornada está vazia."
+        "justificativa": "Valida o comportamento do contrato quando a coleção retornada está vazia.",
+        "criteriosAceitacao": [
+            "Status igual a 200",
+            "Campo status igual a success",
+            "Coleção heroes vazia"
+        ]
     },
     "HERO-05": {
         "cenario": "Avaliar tempo de resposta da API",
@@ -327,7 +456,11 @@
         "situacao": "Implementado em mock",
         "categoria": "Performance",
         "arquivo": "tests/api/mock-heroes.spec.ts",
-        "justificativa": "Valida o mecanismo de medição e o limite configurado em ambiente controlado. O resultado não representa a latência da API real."
+        "justificativa": "Valida o mecanismo de medição e o limite configurado em ambiente controlado. O resultado não representa a latência da API real.",
+        "criteriosAceitacao": [
+            "Status igual a 200",
+            "Tempo de resposta do mock menor que 1000 ms"
+        ]
     },
     "BUS-01": {
         "cenario": "Buscar herói por nome",
@@ -338,7 +471,12 @@
         "situacao": "Implementado em mock",
         "categoria": "Funcional",
         "arquivo": "tests/api/mock-search.spec.ts",
-        "justificativa": "Valida uma busca exata por nome utilizando dados controlados."
+        "justificativa": "Valida uma busca exata por nome utilizando dados controlados.",
+        "criteriosAceitacao": [
+            "Status igual a 200",
+            "A busca deve retornar exatamente um herói",
+            "O nome retornado deve ser Iron Man"
+        ]
     },
     "BUS-02": {
         "cenario": "Buscar herói por trecho do nome",
@@ -349,7 +487,12 @@
         "situacao": "Implementado em mock",
         "categoria": "Funcional",
         "arquivo": "tests/api/mock-search.spec.ts",
-        "justificativa": "Valida busca parcial e retorno de múltiplos registros compatíveis."
+        "justificativa": "Valida busca parcial e retorno de múltiplos registros compatíveis.",
+        "criteriosAceitacao": [
+            "Status igual a 200",
+            "A busca parcial deve retornar dois heróis",
+            "Todos os nomes devem conter Black"
+        ]
     },
     "BUS-03": {
         "cenario": "Buscar herói inexistente",
@@ -360,7 +503,12 @@
         "situacao": "Implementado em mock",
         "categoria": "Negativo",
         "arquivo": "tests/api/mock-search.spec.ts",
-        "justificativa": "Valida o retorno esperado para um herói não encontrado."
+        "justificativa": "Valida o retorno esperado para um herói não encontrado.",
+        "criteriosAceitacao": [
+            "Status igual a 404",
+            "Coleção heroes vazia",
+            "Mensagem igual a Hero not found"
+        ]
     },
     "BUS-04": {
         "cenario": "Buscar com campo vazio",
@@ -371,7 +519,12 @@
         "situacao": "Implementado em mock",
         "categoria": "Validação de entrada",
         "arquivo": "tests/api/mock-search.spec.ts",
-        "justificativa": "Valida o tratamento de uma consulta vazia e o retorno de erro de entrada."
+        "justificativa": "Valida o tratamento de uma consulta vazia e o retorno de erro de entrada.",
+        "criteriosAceitacao": [
+            "Status igual a 400",
+            "Coleção heroes vazia",
+            "Mensagem igual a Search query is required"
+        ]
     },
     "BUS-05": {
         "cenario": "Buscar com caracteres especiais",
@@ -382,7 +535,11 @@
         "situacao": "Implementado em mock",
         "categoria": "Negativo",
         "arquivo": "tests/api/mock-search.spec.ts",
-        "justificativa": "Valida a robustez do tratamento de caracteres especiais na consulta."
+        "justificativa": "Valida a robustez do tratamento de caracteres especiais na consulta.",
+        "criteriosAceitacao": [
+            "Status igual a 404",
+            "Coleção heroes vazia"
+        ]
     },
     "DET-01": {
         "cenario": "Exibir detalhe do herói",
@@ -393,7 +550,13 @@
         "situacao": "Implementado em mock",
         "categoria": "Funcional",
         "arquivo": "tests/api/mock-details.spec.ts",
-        "justificativa": "Valida o retorno positivo do detalhe de um herói conhecido."
+        "justificativa": "Valida o retorno positivo do detalhe de um herói conhecido.",
+        "criteriosAceitacao": [
+            "Status igual a 200",
+            "ID igual a hero_001",
+            "Nome igual a Iron Man",
+            "Nome real igual a Tony Stark"
+        ]
     },
     "DET-02": {
         "cenario": "Validar atributos retornados",
@@ -404,7 +567,13 @@
         "situacao": "Implementado em mock",
         "categoria": "Contrato",
         "arquivo": "tests/api/mock-details.spec.ts",
-        "justificativa": "Valida atributos funcionais como função, tipo de ataque, equipe e habilidades."
+        "justificativa": "Valida atributos funcionais como função, tipo de ataque, equipe e habilidades.",
+        "criteriosAceitacao": [
+            "Status igual a 200",
+            "Role, attack_type e team devem estar preenchidos",
+            "abilities deve possuir pelo menos um item",
+            "A primeira habilidade deve conter os campos obrigatórios"
+        ]
     },
     "DET-03": {
         "cenario": "Validar tratamento de herói inexistente",
@@ -415,7 +584,12 @@
         "situacao": "Implementado em mock",
         "categoria": "Negativo",
         "arquivo": "tests/api/mock-details.spec.ts",
-        "justificativa": "Valida o status e a mensagem esperados quando o herói não existe."
+        "justificativa": "Valida o status e a mensagem esperados quando o herói não existe.",
+        "criteriosAceitacao": [
+            "Status igual a 404",
+            "Campo status igual a error",
+            "Mensagem igual a Hero not found"
+        ]
     },
     "DET-04": {
         "cenario": "Validar tratamento de campos nulos",
@@ -426,7 +600,12 @@
         "situacao": "Implementado em mock",
         "categoria": "Resiliência de dados",
         "arquivo": "tests/api/mock-details.spec.ts",
-        "justificativa": "Valida que o contrato aceita ou trata campos opcionais e nulos sem quebrar o consumo."
+        "justificativa": "Valida que o contrato aceita ou trata campos opcionais e nulos sem quebrar o consumo.",
+        "criteriosAceitacao": [
+            "Status igual a 200",
+            "real_name, bio e lore devem aceitar null",
+            "transformation_id deve aceitar null"
+        ]
     },
     "DET-05": {
         "cenario": "Validar estrutura da resposta",
@@ -437,6 +616,12 @@
         "situacao": "Implementado em mock",
         "categoria": "Contrato",
         "arquivo": "tests/api/mock-details.spec.ts",
-        "justificativa": "Valida a estrutura completa esperada para o detalhe do herói."
+        "justificativa": "Valida a estrutura completa esperada para o detalhe do herói.",
+        "criteriosAceitacao": [
+            "Status igual a 200",
+            "A resposta deve conter os campos obrigatórios do contrato",
+            "Campos de coleção devem ser arrays",
+            "Campos estruturados devem ser objetos"
+        ]
     }
 }

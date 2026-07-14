@@ -4,245 +4,245 @@ const path = require('node:path');
 const raiz = path.resolve(__dirname, '..');
 
 const caminhoRelatorio = path.join(
-    raiz,
-    'reports',
-    'playwright-results.json',
+  raiz,
+  'reports',
+  'playwright-results.json',
 );
 
 const caminhoCatalogo = path.join(
-    raiz,
-    'docs',
-    'catalogo-cenarios.json',
+  raiz,
+  'docs',
+  'catalogo-cenarios.json',
 );
 
 const caminhoDashboard = path.join(
-    raiz,
-    'reports',
-    'quality-dashboard.html',
+  raiz,
+  'reports',
+  'quality-dashboard.html',
 );
 
 function lerJson(caminho, descricao) {
-    if (!fs.existsSync(caminho)) {
-        throw new Error(
-            `${descricao} não encontrado em: ${caminho}`,
-        );
-    }
-
-    return JSON.parse(
-        fs.readFileSync(caminho, 'utf8'),
+  if (!fs.existsSync(caminho)) {
+    throw new Error(
+      `${descricao} não encontrado em: ${caminho}`,
     );
+  }
+
+  return JSON.parse(
+    fs.readFileSync(caminho, 'utf8'),
+  );
 }
 
 function escaparHtml(valor) {
-    return String(valor ?? '')
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&#039;');
+  return String(valor ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
 }
 
 function extrairId(titulo) {
-    const correspondencia = titulo.match(
-        /\b(?:UI(?:-[A-Z]+)?-\d+|TRV-\d+|HERO-\d+|BUS-\d+|DET-\d+)\b/i,
-    );
+  const correspondencia = titulo.match(
+    /\b(?:UI(?:-[A-Z]+)?-\d+|TRV-\d+|HERO-\d+|BUS-\d+|DET-\d+)\b/i,
+  );
 
-    return correspondencia
-        ? correspondencia[0].toUpperCase()
-        : null;
+  return correspondencia
+    ? correspondencia[0].toUpperCase()
+    : null;
 }
 
 function coletarSpecs(suites, acumulador = []) {
-    for (const suite of suites ?? []) {
-        for (const spec of suite.specs ?? []) {
-            acumulador.push(spec);
-        }
-
-        coletarSpecs(suite.suites, acumulador);
+  for (const suite of suites ?? []) {
+    for (const spec of suite.specs ?? []) {
+      acumulador.push(spec);
     }
 
-    return acumulador;
+    coletarSpecs(suite.suites, acumulador);
+  }
+
+  return acumulador;
 }
 
 function classificarStatus(statuses) {
-    if (
-        statuses.includes('failed') ||
-        statuses.includes('timedOut')
-    ) {
-        return 'failed';
-    }
+  if (
+    statuses.includes('failed') ||
+    statuses.includes('timedOut')
+  ) {
+    return 'failed';
+  }
 
-    if (
-        statuses.includes('flaky') ||
-        statuses.includes('interrupted')
-    ) {
-        return 'flaky';
-    }
+  if (
+    statuses.includes('flaky') ||
+    statuses.includes('interrupted')
+  ) {
+    return 'flaky';
+  }
 
-    if (statuses.includes('passed')) {
-        return 'passed';
-    }
+  if (statuses.includes('passed')) {
+    return 'passed';
+  }
 
-    if (statuses.includes('skipped')) {
-        return 'skipped';
-    }
+  if (statuses.includes('skipped')) {
+    return 'skipped';
+  }
 
-    return 'not-run';
+  return 'not-run';
 }
 
 function consolidarResultados(relatorio) {
-    const specs = coletarSpecs(relatorio.suites);
-    const execucoes = new Map();
+  const specs = coletarSpecs(relatorio.suites);
+  const execucoes = new Map();
 
-    for (const spec of specs) {
-        const id = extrairId(spec.title);
+  for (const spec of specs) {
+    const id = extrairId(spec.title);
 
-        if (!id) {
-            continue;
-        }
-
-        const statuses = [];
-        const projetos = new Set();
-        const erros = [];
-
-        let duracao = 0;
-
-        for (const teste of spec.tests ?? []) {
-            if (teste.projectName) {
-                projetos.add(teste.projectName);
-            }
-
-            for (const resultado of teste.results ?? []) {
-                statuses.push(resultado.status);
-
-                duracao += resultado.duration ?? 0;
-
-                for (const erro of resultado.errors ?? []) {
-                    erros.push(
-                        erro.message ||
-                        erro.value ||
-                        'Erro sem mensagem',
-                    );
-                }
-            }
-        }
-
-        const status = classificarStatus(statuses);
-
-        const existente = execucoes.get(id);
-
-        if (!existente) {
-            execucoes.set(id, {
-                id,
-                titulo: spec.title,
-                status,
-                duracao,
-                projetos: [...projetos],
-                erros,
-            });
-
-            continue;
-        }
-
-        existente.duracao += duracao;
-        existente.erros.push(...erros);
-
-        for (const projeto of projetos) {
-            if (!existente.projetos.includes(projeto)) {
-                existente.projetos.push(projeto);
-            }
-        }
-
-        const peso = {
-            failed: 1,
-            flaky: 2,
-            passed: 3,
-            skipped: 4,
-            'not-run': 5,
-        };
-
-        if (peso[status] < peso[existente.status]) {
-            existente.status = status;
-        }
+    if (!id) {
+      continue;
     }
 
-    return execucoes;
+    const statuses = [];
+    const projetos = new Set();
+    const erros = [];
+
+    let duracao = 0;
+
+    for (const teste of spec.tests ?? []) {
+      if (teste.projectName) {
+        projetos.add(teste.projectName);
+      }
+
+      for (const resultado of teste.results ?? []) {
+        statuses.push(resultado.status);
+
+        duracao += resultado.duration ?? 0;
+
+        for (const erro of resultado.errors ?? []) {
+          erros.push(
+            erro.message ||
+            erro.value ||
+            'Erro sem mensagem',
+          );
+        }
+      }
+    }
+
+    const status = classificarStatus(statuses);
+
+    const existente = execucoes.get(id);
+
+    if (!existente) {
+      execucoes.set(id, {
+        id,
+        titulo: spec.title,
+        status,
+        duracao,
+        projetos: [...projetos],
+        erros,
+      });
+
+      continue;
+    }
+
+    existente.duracao += duracao;
+    existente.erros.push(...erros);
+
+    for (const projeto of projetos) {
+      if (!existente.projetos.includes(projeto)) {
+        existente.projetos.push(projeto);
+      }
+    }
+
+    const peso = {
+      failed: 1,
+      flaky: 2,
+      passed: 3,
+      skipped: 4,
+      'not-run': 5,
+    };
+
+    if (peso[status] < peso[existente.status]) {
+      existente.status = status;
+    }
+  }
+
+  return execucoes;
 }
 
 function normalizarCatalogo(catalogo) {
-    if (Array.isArray(catalogo)) {
-        return Object.fromEntries(
-            catalogo.map((cenario) => [
-                cenario.id,
-                {
-                    cenario:
-                        cenario.cenario ||
-                        cenario.nome ||
-                        cenario.id,
-                    camada:
-                        cenario.camada ||
-                        cenario.tipo ||
-                        'Não informada',
-                    funcionalidade:
-                        cenario.funcionalidade ||
-                        'Não informada',
-                    prioridade:
-                        cenario.prioridade ||
-                        'Não informada',
-                    automatizar:
-                        cenario.automatizar ??
-                        (cenario.automatizado ? 'Sim' : 'Não'),
-                    situacao:
-                        cenario.situacao ||
-                        'Não informada',
-                    categoria:
-                        cenario.categoria ||
-                        'Não informada',
-                    arquivo:
-                        cenario.arquivo ||
-                        '',
-                    justificativa:
-                        cenario.justificativa ||
-                        cenario.descricao ||
-                        '',
-                },
-            ]),
-        );
-    }
+  if (Array.isArray(catalogo)) {
+    return Object.fromEntries(
+      catalogo.map((cenario) => [
+        cenario.id,
+        {
+          cenario:
+            cenario.cenario ||
+            cenario.nome ||
+            cenario.id,
+          camada:
+            cenario.camada ||
+            cenario.tipo ||
+            'Não informada',
+          funcionalidade:
+            cenario.funcionalidade ||
+            'Não informada',
+          prioridade:
+            cenario.prioridade ||
+            'Não informada',
+          automatizar:
+            cenario.automatizar ??
+            (cenario.automatizado ? 'Sim' : 'Não'),
+          situacao:
+            cenario.situacao ||
+            'Não informada',
+          categoria:
+            cenario.categoria ||
+            'Não informada',
+          arquivo:
+            cenario.arquivo ||
+            '',
+          justificativa:
+            cenario.justificativa ||
+            cenario.descricao ||
+            '',
+        },
+      ]),
+    );
+  }
 
-    return catalogo;
+  return catalogo;
 }
 
 function formatarDuracao(milissegundos) {
-    return `${(milissegundos / 1000)
-        .toFixed(2)
-        .replace('.', ',')} s`;
+  return `${(milissegundos / 1000)
+    .toFixed(2)
+    .replace('.', ',')} s`;
 }
 
 function criarMapaContagem(linhas, campo) {
-    return linhas.reduce((mapa, linha) => {
-        const chave =
-            linha[campo] || 'Não informado';
+  return linhas.reduce((mapa, linha) => {
+    const chave =
+      linha[campo] || 'Não informado';
 
-        mapa[chave] = (mapa[chave] || 0) + 1;
+    mapa[chave] = (mapa[chave] || 0) + 1;
 
-        return mapa;
-    }, {});
+    return mapa;
+  }, {});
 }
 
 function gerarBarras(dados) {
-    const valores = Object.values(dados);
-    const maior = Math.max(...valores, 1);
+  const valores = Object.values(dados);
+  const maior = Math.max(...valores, 1);
 
-    return Object.entries(dados)
-        .sort((a, b) => b[1] - a[1])
-        .map(([nome, valor]) => {
-            const largura = Math.max(
-                (valor / maior) * 100,
-                4,
-            );
+  return Object.entries(dados)
+    .sort((a, b) => b[1] - a[1])
+    .map(([nome, valor]) => {
+      const largura = Math.max(
+        (valor / maior) * 100,
+        4,
+      );
 
-            return `
+      return `
         <div class="bar-row">
           <div class="bar-header">
             <span>${escaparHtml(nome)}</span>
@@ -257,167 +257,167 @@ function gerarBarras(dados) {
           </div>
         </div>
       `;
-        })
-        .join('');
+    })
+    .join('');
 }
 
 function textoStatus(status) {
-    const mapa = {
-        passed: 'Aprovado',
-        failed: 'Reprovado',
-        flaky: 'Instável',
-        skipped: 'Ignorado',
-        'not-run': 'Sem resultado',
-    };
+  const mapa = {
+    passed: 'Aprovado',
+    failed: 'Reprovado',
+    flaky: 'Instável',
+    skipped: 'Ignorado',
+    'not-run': 'Sem resultado',
+  };
 
-    return mapa[status] || status;
+  return mapa[status] || status;
 }
 
 function gerarDashboard() {
-    const relatorio = lerJson(
-        caminhoRelatorio,
-        'Relatório JSON do Playwright',
-    );
+  const relatorio = lerJson(
+    caminhoRelatorio,
+    'Relatório JSON do Playwright',
+  );
 
-    const catalogoBruto = lerJson(
-        caminhoCatalogo,
-        'Catálogo de cenários',
-    );
+  const catalogoBruto = lerJson(
+    caminhoCatalogo,
+    'Catálogo de cenários',
+  );
 
-    const catalogo =
-        normalizarCatalogo(catalogoBruto);
+  const catalogo =
+    normalizarCatalogo(catalogoBruto);
 
-    const execucoes =
-        consolidarResultados(relatorio);
+  const execucoes =
+    consolidarResultados(relatorio);
 
-    const ids = new Set([
-        ...Object.keys(catalogo),
-        ...execucoes.keys(),
-    ]);
+  const ids = new Set([
+    ...Object.keys(catalogo),
+    ...execucoes.keys(),
+  ]);
 
-    const linhas = [...ids]
-        .sort((a, b) =>
-            a.localeCompare(b, 'pt-BR', {
-                numeric: true,
-            }),
-        )
-        .map((id) => {
-            const cadastro = catalogo[id] ?? {};
-            const execucao = execucoes.get(id);
+  const linhas = [...ids]
+    .sort((a, b) =>
+      a.localeCompare(b, 'pt-BR', {
+        numeric: true,
+      }),
+    )
+    .map((id) => {
+      const cadastro = catalogo[id] ?? {};
+      const execucao = execucoes.get(id);
 
-            let status =
-                execucao?.status || 'not-run';
+      let status =
+        execucao?.status || 'not-run';
 
-            if (
-                cadastro.situacao === 'Não aplicável' &&
-                !execucao
-            ) {
-                status = 'skipped';
-            }
+      if (
+        cadastro.situacao === 'Não aplicável' &&
+        !execucao
+      ) {
+        status = 'skipped';
+      }
 
-            return {
-                id,
-                cenario:
-                    cadastro.cenario ||
-                    execucao?.titulo ||
-                    'Cenário sem descrição',
-                camada:
-                    cadastro.camada ||
-                    'Não informada',
-                funcionalidade:
-                    cadastro.funcionalidade ||
-                    'Não informada',
-                categoria:
-                    cadastro.categoria ||
-                    'Não informada',
-                prioridade:
-                    cadastro.prioridade ||
-                    'Não informada',
-                automatizar:
-                    cadastro.automatizar ??
-                    'Não informado',
-                situacao:
-                    cadastro.situacao ||
-                    'Não informada',
-                status,
-                duracao:
-                    execucao?.duracao || 0,
-                navegadores:
-                    execucao?.projetos?.join(', ') ||
-                    '-',
-                erros:
-                    execucao?.erros || [],
-            };
-        });
+      return {
+        id,
+        cenario:
+          cadastro.cenario ||
+          execucao?.titulo ||
+          'Cenário sem descrição',
+        camada:
+          cadastro.camada ||
+          'Não informada',
+        funcionalidade:
+          cadastro.funcionalidade ||
+          'Não informada',
+        categoria:
+          cadastro.categoria ||
+          'Não informada',
+        prioridade:
+          cadastro.prioridade ||
+          'Não informada',
+        automatizar:
+          cadastro.automatizar ??
+          'Não informado',
+        situacao:
+          cadastro.situacao ||
+          'Não informada',
+        status,
+        duracao:
+          execucao?.duracao || 0,
+        navegadores:
+          execucao?.projetos?.join(', ') ||
+          '-',
+        erros:
+          execucao?.erros || [],
+      };
+    });
 
-    const executados = linhas.filter(
-        (linha) =>
-            linha.status !== 'not-run' &&
-            linha.status !== 'skipped',
-    );
+  const executados = linhas.filter(
+    (linha) =>
+      linha.status !== 'not-run' &&
+      linha.status !== 'skipped',
+  );
 
-    const aprovados = linhas.filter(
-        (linha) => linha.status === 'passed',
-    ).length;
+  const aprovados = linhas.filter(
+    (linha) => linha.status === 'passed',
+  ).length;
 
-    const reprovados = linhas.filter(
-        (linha) => linha.status === 'failed',
-    ).length;
+  const reprovados = linhas.filter(
+    (linha) => linha.status === 'failed',
+  ).length;
 
-    const instaveis = linhas.filter(
-        (linha) => linha.status === 'flaky',
-    ).length;
+  const instaveis = linhas.filter(
+    (linha) => linha.status === 'flaky',
+  ).length;
 
-    const naoExecutados = linhas.filter(
-        (linha) =>
-            linha.status === 'not-run' ||
-            linha.status === 'skipped',
-    ).length;
+  const naoExecutados = linhas.filter(
+    (linha) =>
+      linha.status === 'not-run' ||
+      linha.status === 'skipped',
+  ).length;
 
-    const taxaSucesso =
-        executados.length > 0
-            ? (aprovados / executados.length) * 100
-            : 0;
+  const taxaSucesso =
+    executados.length > 0
+      ? (aprovados / executados.length) * 100
+      : 0;
 
-    const duracaoTotal = executados.reduce(
-        (total, linha) =>
-            total + linha.duracao,
-        0,
-    );
+  const duracaoTotal = executados.reduce(
+    (total, linha) =>
+      total + linha.duracao,
+    0,
+  );
 
-    const tempoMedio =
-        executados.length > 0
-            ? duracaoTotal / executados.length
-            : 0;
+  const tempoMedio =
+    executados.length > 0
+      ? duracaoTotal / executados.length
+      : 0;
 
-    const maisLento = [...executados].sort(
-        (a, b) => b.duracao - a.duracao,
-    )[0];
+  const maisLento = [...executados].sort(
+    (a, b) => b.duracao - a.duracao,
+  )[0];
 
-    const porCamada = criarMapaContagem(
-        linhas,
-        'camada',
-    );
+  const porCamada = criarMapaContagem(
+    linhas,
+    'camada',
+  );
 
-    const porPrioridade = criarMapaContagem(
-        linhas,
-        'prioridade',
-    );
+  const porPrioridade = criarMapaContagem(
+    linhas,
+    'prioridade',
+  );
 
-    const porCategoria = criarMapaContagem(
-        linhas,
-        'categoria',
-    );
+  const porCategoria = criarMapaContagem(
+    linhas,
+    'categoria',
+  );
 
-    const dataGeracao =
-        new Intl.DateTimeFormat('pt-BR', {
-            dateStyle: 'long',
-            timeStyle: 'medium',
-        }).format(new Date());
+  const dataGeracao =
+    new Intl.DateTimeFormat('pt-BR', {
+      dateStyle: 'long',
+      timeStyle: 'medium',
+    }).format(new Date());
 
-    const linhasTabela = linhas
-        .map(
-            (linha) => `
+  const linhasTabela = linhas
+    .map(
+      (linha) => `
         <tr>
           <td>
             <strong>${escaparHtml(linha.id)}</strong>
@@ -448,10 +448,10 @@ function gerarDashboard() {
           </td>
         </tr>
       `,
-        )
-        .join('');
+    )
+    .join('');
 
-    const html = `
+  const html = `
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -950,9 +950,9 @@ function gerarDashboard() {
 
         <div class="card-detail">
           ${maisLento
-            ? formatarDuracao(maisLento.duracao)
-            : '-'
-        }
+      ? formatarDuracao(maisLento.duracao)
+      : '-'
+    }
         </div>
       </article>
 
@@ -973,16 +973,16 @@ function gerarDashboard() {
 
         <div class="card-value" style="font-size: 18px">
           ${escaparHtml(
-            [
-                ...new Set(
-                    linhas.flatMap((linha) =>
-                        linha.navegadores === '-'
-                            ? []
-                            : linha.navegadores.split(', '),
-                    ),
-                ),
-            ].join(', ') || '-',
-        )}
+      [
+        ...new Set(
+          linhas.flatMap((linha) =>
+            linha.navegadores === '-'
+              ? []
+              : linha.navegadores.split(', '),
+          ),
+        ),
+      ].join(', ') || '-',
+    )}
         </div>
       </article>
     </section>
@@ -1039,42 +1039,42 @@ function gerarDashboard() {
 </html>
   `;
 
-    fs.mkdirSync(
-        path.dirname(caminhoDashboard),
-        {
-            recursive: true,
-        },
-    );
+  fs.mkdirSync(
+    path.dirname(caminhoDashboard),
+    {
+      recursive: true,
+    },
+  );
 
-    fs.writeFileSync(
-        caminhoDashboard,
-        html,
-        'utf8',
-    );
+  fs.writeFileSync(
+    caminhoDashboard,
+    html,
+    'utf8',
+  );
 
-    console.log(
-        `✅ Dashboard gerado em: ${caminhoDashboard}`,
-    );
+  console.log(
+    `✅ Dashboard gerado em: ${caminhoDashboard}`,
+  );
 
-    console.log(
-        `📊 ${aprovados} aprovado(s), ` +
-        `${reprovados} reprovado(s), ` +
-        `${instaveis} instável(is).`,
-    );
+  console.log(
+    `📊 ${aprovados} aprovado(s), ` +
+    `${reprovados} reprovado(s), ` +
+    `${instaveis} instável(is).`,
+  );
 }
 
 try {
-    gerarDashboard();
+  gerarDashboard();
 } catch (erro) {
-    console.error(
-        '❌ Não foi possível gerar o dashboard:',
-    );
+  console.error(
+    '❌ Não foi possível gerar o dashboard:',
+  );
 
-    console.error(
-        erro instanceof Error
-            ? erro.message
-            : erro,
-    );
+  console.error(
+    erro instanceof Error
+      ? erro.message
+      : erro,
+  );
 
-    process.exitCode = 1;
+  process.exitCode = 1;
 }

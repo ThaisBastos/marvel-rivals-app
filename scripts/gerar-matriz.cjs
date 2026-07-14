@@ -98,6 +98,16 @@ function escaparMarkdown(valor) {
         .replace(/\r?\n/g, ' ');
 }
 
+function formatarCriteriosAceitacao(criterios) {
+    if (!Array.isArray(criterios) || criterios.length === 0) {
+        return '-';
+    }
+
+    return criterios
+        .map((criterio) => `• ${escaparMarkdown(criterio)}`)
+        .join('<br>');
+}
+
 function formatarDuracao(milissegundos) {
     if (!milissegundos) {
         return '0,00 s';
@@ -260,6 +270,12 @@ function gerarMatriz() {
                     cadastro.prioridade || 'Não informada',
                 automatizar:
                     cadastro.automatizar || 'Não informado',
+                situacao:
+                    cadastro.situacao || 'Não informada',
+                criteriosAceitacao:
+                    formatarCriteriosAceitacao(
+                        cadastro.criteriosAceitacao,
+                    ),
                 status,
                 duracao: formatarDuracao(
                     execucao?.duracao ?? 0,
@@ -284,7 +300,8 @@ function gerarMatriz() {
 
     const markdown = `# Matriz de Cenários
 
-> Documento gerado automaticamente a partir do catálogo de cenários e do relatório JSON do Playwright.
+> Documento gerado automaticamente a partir do catálogo de cenários e do relatório JSON do Playwright.  
+> Os critérios de aceitação são lidos do campo criteriosAceitacao em docs/catalogo-cenarios.json.
 
 **Última atualização:** ${dataGeracao}
 
@@ -301,17 +318,19 @@ function gerarMatriz() {
 
 ## Resultado por cenário
 
-| ID | Cenário | Camada | Funcionalidade | Prioridade | Automatizar | Status | Duração | Navegador | Justificativa |
-|---|---|---|---|---|---|---|---:|---|---|
+| ID | Cenário | Critérios de Aceitação / Asserts | Camada | Funcionalidade | Prioridade | Automatizar | Situação | Status da Execução | Duração | Navegador | Justificativa |
+|---|---|---|---|---|---|---|---|---|---:|---|---|
 ${linhas
             .map(
                 (linha) =>
                     `| ${escaparMarkdown(linha.id)} ` +
                     `| ${escaparMarkdown(linha.cenario)} ` +
+                    `| ${linha.criteriosAceitacao} ` +
                     `| ${escaparMarkdown(linha.camada)} ` +
                     `| ${escaparMarkdown(linha.funcionalidade)} ` +
                     `| ${escaparMarkdown(linha.prioridade)} ` +
                     `| ${escaparMarkdown(linha.automatizar)} ` +
+                    `| ${escaparMarkdown(linha.situacao)} ` +
                     `| ${escaparMarkdown(linha.status)} ` +
                     `| ${escaparMarkdown(linha.duracao)} ` +
                     `| ${escaparMarkdown(linha.navegador)} ` +
