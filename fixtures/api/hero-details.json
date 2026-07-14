@@ -1,0 +1,42 @@
+{
+    "id": "hero_001",
+    "name": "Iron Man",
+    "real_name": "Tony Stark",
+    "imageUrl": "/heroes/cards/ironman.png",
+    "role": "DPS",
+    "attack_type": "Ranged",
+    "team": [
+        "Avengers"
+    ],
+    "difficulty": "Medium",
+    "bio": "A technological hero equipped with advanced armor.",
+    "lore": "Tony Stark fights using his advanced armor.",
+    "transformations": [],
+    "costumes": [],
+    "abilities": [
+        {
+            "id": 1,
+            "icon": "/abilities/repulsor.png",
+            "name": "Repulsor Blast",
+            "type": "Normal",
+            "isCollab": false,
+            "description": "Fires a repulsor beam.",
+            "additional_fields": {
+                "Cooldown": "5 seconds",
+                "Range": "Long"
+            },
+            "transformation_id": null
+        }
+    ],
+    "badges": {
+        "gold": "/badges/gold.png",
+        "silver": "/badges/silver.png"
+    },
+    "ko": {
+        "prompt_1": "Target eliminated",
+        "prompt_2": "Enemy defeated"
+    },
+    "story_card": "/cards/story.png",
+    "hero_card": "/cards/hero.png",
+    "lore_card": "/cards/lore.png"
+}

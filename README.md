@@ -54,6 +54,28 @@ npx playwright install chromium
 
 ---
 
+## Testes de API e estratégia de mocks
+
+A documentação da Marvel Rivals API exige autenticação por meio do cabeçalho `x-api-key`.
+
+Durante o desenvolvimento, o dashboard oficial de geração da chave permaneceu indisponível, impedindo a execução dos testes autenticados contra o ambiente real.
+
+Como mitigação, foram implementados mocks baseados nos contratos documentados para os seguintes grupos:
+
+- `HERO-01` a `HERO-05`;
+- `BUS-01` a `BUS-05`;
+- `DET-01` a `DET-05`.
+
+Os testes mockados permitem validar estrutura, regras, respostas vazias, erros, campos nulos e buscas com dados controlados.
+
+Essa abordagem não substitui a validação da API real. Os cenários reais permanecem condicionados à obtenção de uma API Key válida.
+
+Para executar os testes mockados:
+
+```powershell
+npm run test:api:mock
+
+
 # 🧪 Execução dos testes
 
 ## Executar toda a suíte
@@ -484,6 +506,18 @@ O arquivo `matriz-de-cenarios.md` não deve ser editado manualmente. Alteraçõe
 
 ---
 
+## Situação dos Cenários
+
+Os cenários apresentados nos relatórios utilizam a seguinte classificação:
+
+| Situação | Significado |
+|----------|-------------|
+| Implementado | Cenário automatizado e executado contra a aplicação |
+| Implementado em mock | Cenário automatizado utilizando respostas simuladas devido à indisponibilidade da API real |
+| Bloqueado por dependência externa | Não foi possível executar por indisponibilidade do serviço externo (API Key) |
+| Implementado parcialmente | O cenário foi automatizado, porém possui limitações conhecidas (ex.: performance em ambiente mock) |
+| Não aplicável | Cenário não se aplica à versão atual da aplicação |
+
 # 📊 Como gerar os relatórios de qualidade
 
 ## Relatório HTML oficial do Playwright
@@ -727,18 +761,18 @@ git commit -m "test(ui): adiciona cenário ..."
 A seção `scripts` do `package.json` deve possuir uma estrutura semelhante:
 
 ```json
-{
-  "scripts": {
-    "test": "playwright test",
-    "test:ui": "playwright test tests/ui --project=chromium",
-    "test:headed": "playwright test tests/ui --project=chromium --headed",
-    "test:debug": "playwright test --debug",
-    "matrix": "node scripts/gerar-matriz.cjs",
-    "dashboard": "node scripts/gerar-dashboard.cjs",
-    "docs:quality": "npm run matrix && npm run dashboard",
-    "quality": "node scripts/executar-qualidade.cjs",
-    "report": "playwright show-report"
-  }
+"scripts": {
+  "test": "playwright test",
+  "test:ui": "playwright test tests/ui --project=chromium",
+  "test:api:mock": "playwright test tests/api/mock-heroes.spec.ts tests/api/mock-search.spec.ts tests/api/mock-details.spec.ts --project=chromium",
+  "test:all": "playwright test tests/ui tests/api --project=chromium",
+  "test:headed": "playwright test tests/ui --project=chromium --headed",
+  "test:debug": "playwright test --debug",
+  "matrix": "node scripts/gerar-matriz.cjs",
+  "dashboard": "node scripts/gerar-dashboard.cjs",
+  "docs:quality": "npm run matrix && npm run dashboard",
+  "quality": "node scripts/executar-qualidade.cjs",
+  "report": "playwright show-report"
 }
 ```
 

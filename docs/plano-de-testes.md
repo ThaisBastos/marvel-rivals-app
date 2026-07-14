@@ -55,6 +55,37 @@ Funcionalidades previstas:
 - indisponibilidade;
 - timeout.
 
+### Camada de API Real
+
+A suíte real foi preparada para utilizar autenticação por `x-api-key`, mas permanece condicionada à obtenção de uma chave válida.
+
+Essa camada deverá validar:
+
+- status HTTP reais;
+- autenticação;
+- contrato retornado pelo servidor;
+- mensagens de erro reais;
+- indisponibilidade;
+- timeout;
+- tempo de resposta do fornecedor.
+
+### Camada de API Mock
+
+Foi utilizada para manter a execução independente de uma dependência externa indisponível.
+
+Essa camada cobre:
+
+- respostas positivas;
+- respostas negativas;
+- coleções vazias;
+- campos nulos;
+- busca parcial;
+- busca inexistente;
+- validação de estrutura;
+- simulação de tempo de resposta.
+
+A camada mock não substitui a validação da API real.
+
 ### 2.3 Fora do escopo
 
 - desenvolvimento de um frontend próprio;
@@ -66,6 +97,15 @@ Funcionalidades previstas:
 - comparação por OCR dos nomes incorporados às imagens da listagem.
 
 ---
+
+## Bloqueio identificado na camada de API
+
+Durante a preparação dos testes da Marvel Rivals API, foi identificado um bloqueio externo relacionado à autenticação.
+
+A documentação informa que as requisições autenticadas devem utilizar o header:
+
+
+x-api-key: <API_KEY>
 
 ## 3. Discovery técnico realizado
 
@@ -104,6 +144,9 @@ A estratégia de automação foi adaptada ao comportamento real da aplicação.
 | RSK-12 | Automação excessivamente dependente de dados fixos | Médio | Média | Seleção por índice e identificadores dinâmicos |
 | RSK-13 | Testes instáveis por rede ou CDN | Médio | Média | Esperas condicionais e evidências de falha |
 | RSK-14 | Divergência entre desafio e portal atual | Médio | Alta | Registro das adaptações na documentação |
+| RSK-15 | Dashboard de geração da API Key indisponível | Alto | Alta | Documentação do bloqueio e implementação de mocks |
+| RSK-16 | Mock divergir do contrato real da API | Alto | Média | Manter contratos versionados e executar testes reais assim que a chave estiver disponível |
+| RSK-17 | Resultado de performance do mock ser interpretado como performance real | Médio | Média | Identificar explicitamente o cenário HERO-05 como medição controlada |
 
 ---
 
@@ -232,6 +275,17 @@ A prioridade foi definida considerando:
 A estratégia evita concentrar toda a cobertura na interface.
 
 ---
+
+### Classificação dos resultados
+
+Os cenários automatizados podem assumir os seguintes estados:
+
+| Situação | Descrição |
+|----------|-----------|
+| Implementado | Executado com sucesso utilizando a aplicação alvo |
+| Implementado em mock | Executado utilizando respostas simuladas baseadas no contrato oficial |
+| Bloqueado por dependência externa | Não executado devido à indisponibilidade da geração da API Key oficial |
+| Implementado parcialmente | Automatizado, porém dependente de validação complementar em ambiente real |
 
 ## 8. Abordagem de automação
 

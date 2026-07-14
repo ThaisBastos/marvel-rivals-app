@@ -5,6 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
+    "test:api:mock": "playwright test tests/api/mock-heroes.spec.ts tests/api/mock-search.spec.ts tests/api/mock-details.spec.ts --project=chromium",
+    "test:all": "playwright test tests/ui tests/api --project=chromium",
     "test:ui": "playwright test tests/ui --project=chromium",
     "test:headed": "playwright test --headed",
     "test:debug": "playwright test --debug",

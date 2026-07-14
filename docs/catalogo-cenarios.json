@@ -273,5 +273,170 @@
         "categoria": "Resiliência",
         "arquivo": "tests/ui/transversal.spec.ts",
         "justificativa": "Na UI foi simulada falha de recurso. A indisponibilidade da API deve ser complementada na camada de API."
+    },
+    "HERO-01": {
+        "cenario": "Listar heróis com sucesso",
+        "camada": "API Mock",
+        "funcionalidade": "Listagem de heróis",
+        "prioridade": "Alta",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Funcional",
+        "arquivo": "tests/api/mock-heroes.spec.ts",
+        "justificativa": "Valida o retorno positivo da listagem utilizando resposta controlada baseada no contrato documentado. A execução na API real permanece bloqueada pela indisponibilidade do dashboard de geração da API Key."
+    },
+    "HERO-02": {
+        "cenario": "Validar estrutura da resposta",
+        "camada": "Contrato/API Mock",
+        "funcionalidade": "Listagem de heróis",
+        "prioridade": "Alta",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Contrato",
+        "arquivo": "tests/api/mock-heroes.spec.ts",
+        "justificativa": "Valida campos obrigatórios, tipos e estrutura esperada da resposta com base na documentação disponível."
+    },
+    "HERO-03": {
+        "cenario": "Validar quantidade de registros retornados",
+        "camada": "API Mock",
+        "funcionalidade": "Listagem de heróis",
+        "prioridade": "Média",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Funcional",
+        "arquivo": "tests/api/mock-heroes.spec.ts",
+        "justificativa": "Utiliza uma fixture controlada para validar a quantidade esperada de registros."
+    },
+    "HERO-04": {
+        "cenario": "Validar comportamento sem resultados",
+        "camada": "API Mock",
+        "funcionalidade": "Listagem de heróis",
+        "prioridade": "Alta",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Negativo",
+        "arquivo": "tests/api/mock-heroes.spec.ts",
+        "justificativa": "Valida o comportamento do contrato quando a coleção retornada está vazia."
+    },
+    "HERO-05": {
+        "cenario": "Avaliar tempo de resposta da API",
+        "camada": "API Mock",
+        "funcionalidade": "Desempenho",
+        "prioridade": "Média",
+        "automatizar": "Sim parcialmente",
+        "situacao": "Implementado em mock",
+        "categoria": "Performance",
+        "arquivo": "tests/api/mock-heroes.spec.ts",
+        "justificativa": "Valida o mecanismo de medição e o limite configurado em ambiente controlado. O resultado não representa a latência da API real."
+    },
+    "BUS-01": {
+        "cenario": "Buscar herói por nome",
+        "camada": "API Mock",
+        "funcionalidade": "Busca de heróis",
+        "prioridade": "Alta",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Funcional",
+        "arquivo": "tests/api/mock-search.spec.ts",
+        "justificativa": "Valida uma busca exata por nome utilizando dados controlados."
+    },
+    "BUS-02": {
+        "cenario": "Buscar herói por trecho do nome",
+        "camada": "API Mock",
+        "funcionalidade": "Busca de heróis",
+        "prioridade": "Alta",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Funcional",
+        "arquivo": "tests/api/mock-search.spec.ts",
+        "justificativa": "Valida busca parcial e retorno de múltiplos registros compatíveis."
+    },
+    "BUS-03": {
+        "cenario": "Buscar herói inexistente",
+        "camada": "API Mock",
+        "funcionalidade": "Busca de heróis",
+        "prioridade": "Alta",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Negativo",
+        "arquivo": "tests/api/mock-search.spec.ts",
+        "justificativa": "Valida o retorno esperado para um herói não encontrado."
+    },
+    "BUS-04": {
+        "cenario": "Buscar com campo vazio",
+        "camada": "API Mock",
+        "funcionalidade": "Busca de heróis",
+        "prioridade": "Alta",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Validação de entrada",
+        "arquivo": "tests/api/mock-search.spec.ts",
+        "justificativa": "Valida o tratamento de uma consulta vazia e o retorno de erro de entrada."
+    },
+    "BUS-05": {
+        "cenario": "Buscar com caracteres especiais",
+        "camada": "API Mock",
+        "funcionalidade": "Busca de heróis",
+        "prioridade": "Média",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Negativo",
+        "arquivo": "tests/api/mock-search.spec.ts",
+        "justificativa": "Valida a robustez do tratamento de caracteres especiais na consulta."
+    },
+    "DET-01": {
+        "cenario": "Exibir detalhe do herói",
+        "camada": "API Mock",
+        "funcionalidade": "Detalhe do herói",
+        "prioridade": "Alta",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Funcional",
+        "arquivo": "tests/api/mock-details.spec.ts",
+        "justificativa": "Valida o retorno positivo do detalhe de um herói conhecido."
+    },
+    "DET-02": {
+        "cenario": "Validar atributos retornados",
+        "camada": "Contrato/API Mock",
+        "funcionalidade": "Detalhe do herói",
+        "prioridade": "Alta",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Contrato",
+        "arquivo": "tests/api/mock-details.spec.ts",
+        "justificativa": "Valida atributos funcionais como função, tipo de ataque, equipe e habilidades."
+    },
+    "DET-03": {
+        "cenario": "Validar tratamento de herói inexistente",
+        "camada": "API Mock",
+        "funcionalidade": "Detalhe do herói",
+        "prioridade": "Alta",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Negativo",
+        "arquivo": "tests/api/mock-details.spec.ts",
+        "justificativa": "Valida o status e a mensagem esperados quando o herói não existe."
+    },
+    "DET-04": {
+        "cenario": "Validar tratamento de campos nulos",
+        "camada": "API Mock",
+        "funcionalidade": "Detalhe do herói",
+        "prioridade": "Alta",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Resiliência de dados",
+        "arquivo": "tests/api/mock-details.spec.ts",
+        "justificativa": "Valida que o contrato aceita ou trata campos opcionais e nulos sem quebrar o consumo."
+    },
+    "DET-05": {
+        "cenario": "Validar estrutura da resposta",
+        "camada": "Contrato/API Mock",
+        "funcionalidade": "Detalhe do herói",
+        "prioridade": "Alta",
+        "automatizar": "Sim",
+        "situacao": "Implementado em mock",
+        "categoria": "Contrato",
+        "arquivo": "tests/api/mock-details.spec.ts",
+        "justificativa": "Valida a estrutura completa esperada para o detalhe do herói."
     }
 }

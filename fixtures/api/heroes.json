@@ -1,0 +1,47 @@
+{
+    "status": "success",
+    "heroes": [
+        {
+            "id": "hero_001",
+            "name": "Iron Man",
+            "alias": "Tony Stark",
+            "role": "DPS",
+            "abilities": [
+                {
+                    "ability_name": "Repulsor Blast",
+                    "cooldown": 5,
+                    "description": "Fires a repulsor beam at enemies."
+                }
+            ],
+            "imageUrl": "/heroes/cards/ironman.png"
+        },
+        {
+            "id": "hero_002",
+            "name": "Black Panther",
+            "alias": "T'Challa",
+            "role": "Duelist",
+            "abilities": [
+                {
+                    "ability_name": "Vibranium Claws",
+                    "cooldown": 4,
+                    "description": "Attacks enemies using vibranium claws."
+                }
+            ],
+            "imageUrl": "/heroes/cards/black-panther.png"
+        },
+        {
+            "id": "hero_003",
+            "name": "Black Widow",
+            "alias": "Natasha Romanoff",
+            "role": "Duelist",
+            "abilities": [
+                {
+                    "ability_name": "Widow's Bite",
+                    "cooldown": 7,
+                    "description": "Delivers an electrical attack."
+                }
+            ],
+            "imageUrl": "/heroes/cards/black-widow.png"
+        }
+    ]
+}
